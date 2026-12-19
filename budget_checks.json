@@ -1,0 +1,68 @@
+{
+  "integer_caps": 93700,
+  "trees": {
+    "3": {
+      "hidden_subsets": 14,
+      "insertions": 12,
+      "max_scaled_poor_mass": "3/2",
+      "positive_equality": 0,
+      "shapes": 2
+    },
+    "4": {
+      "hidden_subsets": 75,
+      "insertions": 40,
+      "max_scaled_poor_mass": "12/5",
+      "positive_equality": 0,
+      "shapes": 5
+    },
+    "5": {
+      "hidden_subsets": 372,
+      "insertions": 120,
+      "max_scaled_poor_mass": "10/3",
+      "positive_equality": 5,
+      "shapes": 12
+    },
+    "6": {
+      "hidden_subsets": 2079,
+      "insertions": 396,
+      "max_scaled_poor_mass": "2",
+      "positive_equality": 0,
+      "shapes": 33
+    },
+    "7": {
+      "hidden_subsets": 11430,
+      "insertions": 1260,
+      "max_scaled_poor_mass": "24/11",
+      "positive_equality": 0,
+      "shapes": 90
+    },
+    "8": {
+      "hidden_subsets": 0,
+      "insertions": 4176,
+      "max_scaled_poor_mass": "164/105",
+      "positive_equality": 0,
+      "shapes": 261
+    },
+    "9": {
+      "hidden_subsets": 0,
+      "insertions": 13788,
+      "max_scaled_poor_mass": "66/35",
+      "positive_equality": 0,
+      "shapes": 766
+    },
+    "10": {
+      "hidden_subsets": 0,
+      "insertions": 46240,
+      "max_scaled_poor_mass": "121/63",
+      "positive_equality": 0,
+      "shapes": 2312
+    },
+    "11": {
+      "hidden_subsets": 0,
+      "insertions": 155496,
+      "max_scaled_poor_mass": "112/55",
+      "positive_equality": 0,
+      "shapes": 7068
+    }
+  }
+}

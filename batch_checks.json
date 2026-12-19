@@ -1,0 +1,66 @@
+{
+  "3": {
+    "distinct_inferences": 0,
+    "exceptional_vertices": 1,
+    "samples": 2,
+    "shapes": 2,
+    "triple_certificates": 0,
+    "witnesses_used": 0
+  },
+  "4": {
+    "distinct_inferences": 26,
+    "exceptional_vertices": 1,
+    "samples": 25,
+    "shapes": 5,
+    "triple_certificates": 26,
+    "witnesses_used": 7
+  },
+  "5": {
+    "distinct_inferences": 168,
+    "exceptional_vertices": 4,
+    "samples": 72,
+    "shapes": 12,
+    "triple_certificates": 168,
+    "witnesses_used": 20
+  },
+  "6": {
+    "distinct_inferences": 994,
+    "exceptional_vertices": 5,
+    "samples": 231,
+    "shapes": 33,
+    "triple_certificates": 994,
+    "witnesses_used": 74
+  },
+  "7": {
+    "distinct_inferences": 4944,
+    "exceptional_vertices": 20,
+    "samples": 720,
+    "shapes": 90,
+    "triple_certificates": 4944,
+    "witnesses_used": 216
+  },
+  "8": {
+    "distinct_inferences": 98032,
+    "exceptional_vertices": 24,
+    "samples": 9657,
+    "shapes": 261,
+    "triple_certificates": 142260,
+    "witnesses_used": 5488
+  },
+  "9": {
+    "distinct_inferences": 507550,
+    "exceptional_vertices": 111,
+    "samples": 35236,
+    "shapes": 766,
+    "triple_certificates": 747600,
+    "witnesses_used": 19848
+  },
+  "10": {
+    "distinct_inferences": 2515826,
+    "exceptional_vertices": 159,
+    "samples": 129472,
+    "shapes": 2312,
+    "triple_certificates": 3752016,
+    "witnesses_used": 78309
+  }
+}

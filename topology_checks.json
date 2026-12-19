@@ -1,0 +1,17 @@
+{
+  "cases": {
+    "binary": 11463,
+    "mixed": 72,
+    "pairs": 26986,
+    "upper": 6872,
+    "lower": 12262,
+    "node": 1061,
+    "edge": 11137,
+    "max_sample_ratio": 0.49375
+  },
+  "ambiguities": {
+    "topology_collisions": 108,
+    "transcript_checks": 972,
+    "law_separations": 108
+  }
+}

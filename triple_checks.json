@@ -1,0 +1,13 @@
+{
+  "likelihood_runs": 708,
+  "totals": {
+    "decision": 613,
+    "outside": 656,
+    "pair": 3084,
+    "second choice": 0,
+    "side": 1337,
+    "third child": 479,
+    "triple": 4944
+  },
+  "forced_second_choices": 2
+}

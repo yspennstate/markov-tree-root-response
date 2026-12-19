@@ -1,0 +1,13 @@
+{
+  "partitions": {
+    "max_n": 30,
+    "partitions": 28591,
+    "tight": 26
+  },
+  "reconstruction": {
+    "trees": 84,
+    "runs": 168,
+    "counted_queries": 3562,
+    "collinear_groups": 350
+  }
+}

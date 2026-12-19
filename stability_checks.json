@@ -1,0 +1,80 @@
+{
+  "two_site_comparisons": 3528,
+  "corner_tests": 3072,
+  "max_slope_ratio": 28.10109421723676,
+  "max_transition_ratio": 2.0272171468606213,
+  "grid": [
+    {
+      "m": "1/16",
+      "delta": "1/4",
+      "topology_ratio": 168.56837437917372,
+      "transition_ratio": 655.0717024217959
+    },
+    {
+      "m": "1/16",
+      "delta": "1/11",
+      "topology_ratio": 129.2897223623064,
+      "transition_ratio": 655.0717117521087
+    },
+    {
+      "m": "1/16",
+      "delta": "1/100",
+      "topology_ratio": 114.9069949006379,
+      "transition_ratio": 655.0717164972393
+    },
+    {
+      "m": "1/64",
+      "delta": "1/4",
+      "topology_ratio": 196.85123805111184,
+      "transition_ratio": 992.1514496664188
+    },
+    {
+      "m": "1/64",
+      "delta": "1/11",
+      "topology_ratio": 146.48456099671736,
+      "transition_ratio": 992.1514685391921
+    },
+    {
+      "m": "1/64",
+      "delta": "1/100",
+      "topology_ratio": 128.84953334147062,
+      "transition_ratio": 992.1514781373457
+    },
+    {
+      "m": "1/512",
+      "delta": "1/4",
+      "topology_ratio": 198.95797263461793,
+      "transition_ratio": 1022.8864969622275
+    },
+    {
+      "m": "1/512",
+      "delta": "1/11",
+      "topology_ratio": 147.73141162322463,
+      "transition_ratio": 1022.8865168205042
+    },
+    {
+      "m": "1/512",
+      "delta": "1/100",
+      "topology_ratio": 129.85198142489355,
+      "transition_ratio": 1022.8865269198567
+    },
+    {
+      "m": "1/4096",
+      "delta": "1/4",
+      "topology_ratio": 198.99116527909558,
+      "transition_ratio": 1023.3780097997003
+    },
+    {
+      "m": "1/4096",
+      "delta": "1/11",
+      "topology_ratio": 147.7510201910972,
+      "transition_ratio": 1023.3780296738836
+    },
+    {
+      "m": "1/4096",
+      "delta": "1/100",
+      "topology_ratio": 129.86773738981347,
+      "transition_ratio": 1023.3780397813256
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "symbolic": {
+    "binary": 11463,
+    "mixed": 96
+  },
+  "scalar": {
+    "models": 35,
+    "pair_queries": 595,
+    "bisection_readings": 10439
+  },
+  "collision": {
+    "grid": 101,
+    "collision_indices": [
+      37
+    ]
+  }
+}
