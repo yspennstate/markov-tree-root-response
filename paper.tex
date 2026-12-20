@@ -130,7 +130,7 @@ Any degrees & Countable strengths, zero error & $2C$\\
 \bx{Relation to earlier methods}
 Zwiernik and Smith \cite{ZS} express moments on binary tree models through edge parameters. Choi, Tan, Anandkumar and Willsky \cite{CTAW} use additive information distances in learning latent trees. These results explain why a covariance and a third moment should be informative once they can be extracted. Our measurement is a normalized root probability, so both the unknown numerator and the unknown normalizing term must be handled.
 
-Reconstruction from rooted triples has a long history, including the work of Aho, Sagiv, Szymanski and Ullman \cite{ASSU}. Our binary design determines all those triples while leaving a matching of leaf pairs untouched. Devroye, Lugosi and Zwiernik \cite{DLZ} study distance queries for latent tree models and noisy reconstruction. The dependence on degree in our adaptive result is of the same order as in distance reconstruction. We use the distance lower bound of Bastide and Groenland \cite{BG} on a symmetric subfamily, with the reduction in Section 22 and an extension to all sizes in Section 23.
+Reconstruction from rooted triples has a long history, including the work of Aho, Sagiv, Szymanski and Ullman \cite{ASSU}. Kannan, Lawler and Warnow \cite{KLW} reconstruct an evolutionary tree from experiments that return the rooted topology of three chosen leaves, and Brodal, Fagerberg, Pedersen and \"Ostlin \cite{BFPO} determine the number of such experiments needed. Here an experiment returns a single number rather than a topology, and the cost is counted in pair experiments. Our binary design determines all those triples while leaving a matching of leaf pairs untouched. Devroye, Lugosi and Zwiernik \cite{DLZ} study distance queries for latent tree models and noisy reconstruction. Devroye, Lugosi and Zwiernik \cite{DLZ2} and Burova, Calvillo, Lugosi and Zwiernik \cite{BCLZ} test structural properties of a tree from covariance queries without reconstructing it. The dependence on degree in our adaptive result is of the same order as in distance reconstruction. We use the distance lower bound of Bastide and Groenland \cite{BG} on a symmetric subfamily, with the reduction in Section 22 and an extension to all sizes in Section 23.
 
 The proofs below concern active choice of the evidence and absolute error in a returned probability. They make no assumptions about sampling precision or how a physical experiment would implement that choice.
 
@@ -1262,7 +1262,7 @@ Every recovered label is compared to the generating tree. An additional 162 like
 \texttt{triple\_checks.py} uses 708 likelihood tests with three to fourteen leaves in the evolving reconstruction. The three cases of Figure 6 occur 656, 479 and 1,337 times respectively. The independent comparison uses moments propagated through the true edge tables. Two further line calculations force a tie at the first proposed orientation probe and verify that the second choice works.
 
 \bx{Error bounds}
-\texttt{minimax\_checks.py} enumerates 3,624 assignments on three through six leaves, using a discrete law and a query sequence that depends on earlier answers. It checks all 824 completion weights within 257 groups. This tests the grouping argument separately from the continuous hiding probability. A second calculation with 85-digit decimal arithmetic compares 750 pairs of direct predictions in the joint-law construction and supplies Figure 10.
+\texttt{minimax\_checks.py} enumerates 3,624 assignments on three through six leaves, using a discrete law and a query sequence that depends on earlier answers. It checks all 824 completion weights within 257 groups. This tests the grouping argument separately from the continuous hiding probability. A second calculation with 85-digit decimal arithmetic compares 750 pairs of direct predictions in the lower-bound construction of Theorem 15a for the joint law of all bits, and supplies Figure 10.
 
 \pg{26a. Intermediate budgets in a small tree}\phantomsection\label{place26a}
 Take $n=12$, $C=66$ and a hard cap of $125=2C-7$ readings. Suppose our first sample is $1,3,8,9,10,11$. Its restricted tree is a star, so $j=1<T=1+7/6$. The least $t$ with $\binom t2\ge7$ is five. One possible choice is $U=\{2,4,5,6,7\}$. Withholding the second readings inside $U$ saves ten readings, leaving a total cost of $122$.
@@ -1489,6 +1489,22 @@ S.~B\"ocker and A.~W.~M. Dress.
 M.~J. Choi, V.~Y.~F. Tan, A.~Anandkumar and A.~S. Willsky.
 \href{https://www.jmlr.org/papers/v12/choi11b.html}{Learning latent tree graphical models}.
 \emph{Journal of Machine Learning Research} \textbf{12} (2011), 1771--1812.
+\bibitem{BFPO}
+G.~S. Brodal, R.~Fagerberg, C.~N.~S. Pedersen and A.~\"Ostlin.
+\href{https://doi.org/10.1007/3-540-48224-5_12}{The complexity of constructing evolutionary trees using experiments}.
+In \emph{Automata, Languages and Programming (ICALP 2001)}, Lecture Notes in Computer Science \textbf{2076}, Springer, 2001, 140--151.
+\bibitem{BCLZ}
+S.~Burova, F.~Calvillo, G.~Lugosi and P.~Zwiernik.
+\href{https://arxiv.org/abs/2605.15996}{Testing properties of trees in graphical models with covariance queries}.
+arXiv:2605.15996 (2026).
+\bibitem{DLZ2}
+L.~Devroye, G.~Lugosi and P.~Zwiernik.
+\href{https://doi.org/10.1093/imaiai/iaag016}{Property testing in Gaussian graphical models: trees and small separation numbers}.
+\emph{Information and Inference} \textbf{15} (2026), iaag016.
+\bibitem{KLW}
+S.~K. Kannan, E.~L. Lawler and T.~J. Warnow.
+\href{https://doi.org/10.1006/jagm.1996.0035}{Determining the evolutionary tree using experiments}.
+\emph{Journal of Algorithms} \textbf{21} (1996), 26--50.
 \bibitem{DLZ}
 L.~Devroye, G.~Lugosi and P.~Zwiernik.
 \href{https://arxiv.org/abs/2408.15624}{Learning latent tree models with small query complexity}.
@@ -1528,7 +1544,7 @@ The research presented in this paper was supported by the European Research
 Council (ERC) under the European Union's Horizon Europe research and
 innovation program (grant agreement No.~101041711). It was also supported
 by the Simons Foundation as part of the Collaboration on the Mathematical
-and Scientific Foundations of Deep Learning, by Heights Labs, by Convex
+and Scientific Foundations of Deep Learning, by Convex
 Nexus Capital, by the Israel Science Foundation (grant number 2258/19
 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership.
 Computational resources were provided in part by Google Cloud through
@@ -1536,13 +1552,17 @@ its education credits program (credit 530550103).
 
 \section*{Declaration of competing interest}
 The author holds equity in Heights Labs and in Convex Nexus Capital and has
-a management role at Convex Nexus Capital. These entities are included
+a management role at Convex Nexus Capital. Convex Nexus Capital is included
 in the funding declaration above.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
 In December 2026, OpenAI Codex using GPT-6 developed the arguments,
 wrote this manuscript and ran the mathematical and computational checks
-as part of the author's Math Brain project. After the initial draft and five test programs, the revision added the results on capped costs, triple probes and minimax loss, and five further programs.
+as part of the author's Math Brain project. The arguments rest on the
+results of the authors cited, in particular the reconstruction of trees
+from experiments by Kannan, Lawler and Warnow \cite{KLW} and the distance
+query lower bound of Bastide and Groenland \cite{BG}. Anthropic Claude
+read the paper against the literature and the paper rules before release.
 The checks do not constitute peer review or formal verification.
 The author is responsible for the claims and the decision to distribute
 the preprint.
