@@ -41,4 +41,4 @@ The fourteen figures are drawn in the [TeX source](paper.tex). Compile it with p
 
 ## Preparation
 
-OpenAI Codex using GPT-6 developed the arguments, drafted the text and ran the checks as part of the author's Math Brain project. The manuscript includes the author's affiliation, funding and competing-interest declarations. This is a research preprint. The finite checks provide evidence for the calculations they exercise. Peer review and formal verification are separate.
+The manuscript includes the author's affiliation, funding and competing-interest declarations. This is a research preprint. The finite checks provide evidence for the calculations they exercise. Peer review and formal verification are separate.

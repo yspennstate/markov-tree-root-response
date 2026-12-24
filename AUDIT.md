@@ -15,7 +15,7 @@ This is an internal audit of the preprint. It records what a reader can check in
 7. **Compatible probes, §§18b–18e.** Both the positive and negative targets lie within the bisection range. Their separation controls the slope estimate. Heights classify all children meeting the complement of the selected subset. Symbolic separation is needed only on edges to hidden branching children.
 8. **Adaptation, §§18f–18h.** The one-batch pair list is independent of the matching under the lower-bound prior. In two batches an inferred pair has a witness with two comparable heights. At most one vertex can have more than half the leaves and no child with at least half. Disjoint boundary pairs give independent indicators before conditioning on sample size.
 9. **Loss functions, §§19–20b.** The edgewise error estimate is uniform in depth. Coupling gives a sum over vertices for the full law. The lower-bound event involves hidden states. Marginalization gives an upper bound for leaf-only loss and does not by itself transfer that lower bound.
-10. **Bounded degree, §§21–23.** Check the conversion of a normalized response to an ancestor comparison, the height used in the distance subfamily, and the adjustment from special sizes to general leaf counts. The distance-query input is cited in the manuscript.
+10. **Bounded degree, §§21–23.** Check the conversion of a normalized response to an ancestor comparison, the height used in the distance subfamily, and the adjustment from special sizes to general leaf counts. The distance lower bound is proved by counting answer histories in Section 22.
 
 ## Reproducible finite checks
 

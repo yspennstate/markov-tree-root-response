@@ -2,25 +2,32 @@
 \usepackage[letterpaper,left=.96in,right=.96in,top=1.04in,bottom=1.03in,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype}
 \usepackage{pict2e,color}
-\definecolor{sea}{rgb}{0.00,0.30,0.46}
-\definecolor{rust}{rgb}{0.65,0.18,0.02}
-\definecolor{graytone}{rgb}{0.34,0.38,0.42}
-\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea]{hyperref}
+\pdfglyphtounicode{hatwide}{0302}
+\pdfglyphtounicode{hatwider}{0302}
+\pdfglyphtounicode{hatwidest}{0302}
+\pdfgentounicode=1
+\definecolor{sea}{rgb}{0,0,0}
+\definecolor{rust}{rgb}{0.45,0.45,0.45}
+\definecolor{graytone}{rgb}{0.55,0.55,0.55}
+\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Recovering a Markov tree from its root response},pdfauthor={Yitzchak Shmalo}}
 \usepackage{booktabs}
-\definecolor{pale}{rgb}{.88,.94,.97}
-\definecolor{peach}{rgb}{.99,.88,.76}
-\newcommand{\cpt}[3]{\put(#1,#2){\makebox(0,0){#3}}}
-\newcommand{\cpl}[3]{\put(#1,#2){\makebox(0,0)[l]{#3}}}
-\newcommand{\pg}[1]{\newpage\pdfbookmark[1]{#1}{section.\thepage}{\Large\bfseries #1}\par\medskip}
-\newcommand{\captext}[1]{\par\smallskip{\small\color{graytone}#1\par}\smallskip}
-\pagestyle{myheadings}
-\markboth{}{\small Yitzchak Shmalo \hfill The root response of a Markov tree\hspace{1.5em}}
+\usepackage{array,longtable}
+\definecolor{pale}{rgb}{.87,.87,.87}
+\newcommand{\cpt}[3]{\put(#1,#2){\makebox(0,0){\color{black}#3}}}
+\newcommand{\cpl}[3]{\put(#1,#2){\makebox(0,0)[l]{\color{black}#3}}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{0.0001pt}{\medskipamount}{\normalfont\Large\bfseries}}
+\def\@seccntformat#1{\csname the#1\endcsname.\enspace}
+\makeatother
+\newcommand{\pg}[1]{\newpage\renewcommand{\thesection}{#1}}
+\newcommand{\captext}[1]{\par\smallskip{\small #1\par}\smallskip}
+\pagestyle{plain}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{.38em}\linespread{1.044}
 \setlength{\emergencystretch}{1.5em}
 
-\newcommand{\bx}[1]{\par\medskip{\color{sea}\bfseries #1}\par\smallskip}
+\newcommand{\bx}[1]{\par\medskip{\bfseries #1}\par\smallskip}
 \newcommand{\E}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\R}{\mathbb R}
@@ -30,25 +37,21 @@
 \newcommand{\corr}{\operatorname{Corr}}
 \newcommand{\anc}{\operatorname{lca}}
 \newcommand{\DD}{\mathcal D}
-\newcommand{\atopline}{\par{\color{sea}\hrule height 1.1pt}\medskip}
 \newcommand{\markdot}[2]{\put(#1,#2){\circle*{5.5}}}
 \newcommand{\openpt}[2]{\put(#1,#2){\color{white}\circle*{7.5}}\put(#1,#2){\circle{7.5}}}
-\newcommand{\ra}[1]{\textcolor{rust}{#1}}
-\newcommand{\bl}[1]{\textcolor{sea}{#1}}
 \newcommand{\proofend}{\unskip\nobreak\hfill$\square$\par}
 \newcommand{\trip}[5]{\put(#1,#2){\line(#3,#4){#5}}}
 \newcommand{\dx}{\mathrm d}
 \setlength{\unitlength}{1pt}
 \begin{document}\allowdisplaybreaks[1]
 
-\thispagestyle{plain}
-{\small\color{sea}\bfseries LATENT TREE MODELS \hfill 19 DECEMBER 2026}
-\medskip\atopline
-{\fontsize{24.88}{27}\selectfont\bfseries Recovering a Markov tree\\[3pt] from its root response\par}
+{\fontsize{24.88}{27}\selectfont\bfseries Recovering a Markov tree\par\vspace{3pt} from its root response\par}
 \medskip
 {\large Query counts, stability and the role of random probes\par}
 \medskip
-{\large Yitzchak Shmalo\par}
+{\large Yitzchak Shmalo\footnote{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}\par}
+\smallskip
+{\large 19 December 2026\par}
 
 \bx{Abstract}
 A probability oracle returns the posterior mean of one root bit after soft evidence is applied to labelled leaves. Each pair reading gives a point on a line belonging to the last common ancestor of the two leaves. Its slope and intercept identify an interval of conditional root means. Strict nesting of these intervals characterizes the possible hierarchies and recovers every transition up to exchanges of hidden states.
@@ -60,8 +63,10 @@ Suppose root-to-leaf covariances have magnitude at least $m$, edge correlations 
 \bx{What two readings reveal}
 The change seen with each leaf alone provides a scale for the joint reading. After this adjustment, the slope orders common ancestors along a path and the intercept records the bias of the hidden bit.
 
-\pg{1. The experiment}\phantomsection\label{place1}
+\pg{1}\section{The experiment}\label{place1}
+\leavevmode\phantomsection\label{nt:root}%
 Take a finite rooted tree with $n\ge2$ labelled leaves. Each interior vertex, including the root $o$, has at least two children. A bit $X_v$ is attached to every vertex. Set $R=X_o$. The root has probability $p\in(0,1)$ of being one. The children are drawn independently given the parent, with fresh randomness at every edge. For an edge from $v$ to $w$ put
+\unskip\phantomsection\label{nt:q}%
 \[
  q_w(t)=\PP(X_w=1\mid X_v=t),\qquad
  0<q_w(0),q_w(1)<1,\qquad q_w(1)\ne q_w(0).
@@ -70,10 +75,12 @@ A \emph{binary branching tree} has exactly two children at each interior vertex.
 
 \bx{What a query returns}
 For $s_i>-1$ let
+\unskip\phantomsection\label{nt:F}%
 \[
  F(s)=\frac{\E[R\prod_i(1+s_i X_i)]}{\E[\prod_i(1+s_i X_i)]}.
  \tag{1}
 \]
+\phantomsection\label{nt:query}%
 The denominator is positive. The oracle returns the single number $F(s)$, with at most two nonzero inputs. The values of the unnormalized expectations and the leaf probabilities are hidden. A \emph{pair experiment} has exactly two nonzero inputs. We count these experiments separately and allow all single-leaf and baseline observations without charge. For the deterministic procedures, $F(0)$ and two readings per leaf suffice for this free part.
 
 \begin{center}
@@ -104,7 +111,8 @@ The denominator is positive. The oracle returns the single number $F(s)$, with a
 
 Topology means the rooted tree with its labelled leaves and unordered children. Law recovery includes all edge tables and the root probability, modulo independent changes $X_v\mapsto1-X_v$ at interior vertices other than the root. The oracle is invariant under precisely these relabellings within our model, as the recovery argument will show.
 
-\pg{2. Results and context}\phantomsection\label{place2}
+\pg{2}\section{Results and context}\label{place2}
+\leavevmode\phantomsection\label{nt:C}%
 Write $C=\binom n2$. A nonadaptive design may use the complete single-leaf data to choose its list of pair experiments. An adaptive design may also use every preceding answer. Our randomized costs are maxima over fixed inputs of the expected number of pair experiments. Almost sure correctness is required separately on each input.
 
 \begin{center}\small
@@ -128,21 +136,26 @@ Any degrees & Countable strengths, zero error & $2C$\\
 \captext{Table 1. Pair budgets for $n\ge3$ unless indicated. Costs with randomization are in worst-input expectation except for the cap. The last row allows adaptation. See Section 13 for three leaves. All lower bounds allow even the promise that every channel is increasing.}
 
 \bx{Relation to earlier methods}
-Zwiernik and Smith \cite{ZS} express moments on binary tree models through edge parameters. Choi, Tan, Anandkumar and Willsky \cite{CTAW} use additive information distances in learning latent trees. These results explain why a covariance and a third moment should be informative once they can be extracted. Our measurement is a normalized root probability, so both the unknown numerator and the unknown normalizing term must be handled.
+Zwiernik and Smith \cite{ZS} express moments on binary tree models through edge parameters. Choi, Tan, Anandkumar and Willsky \cite{CTAW} use additive information distances in learning latent trees. From the joint law of the leaves, Pearl and Tarsi \cite{PT} recover the shape of a tree of hidden binary variables, Chang \cite{Chang} identifies the transition matrices of a Markov tree from triples of leaves, and Mossel and Roch \cite{MR} learn nonsingular trees in polynomial time. These results explain why a covariance and a third moment should be informative once they can be extracted. Our measurement is a normalized root probability, so both the unknown numerator and the unknown normalizing term must be handled. The posterior law of the root bit given the leaves is the central object of reconstruction on a known tree \cite{EKPS}, and the weights $1+s_iX_i$ are virtual evidence in the sense of Pearl \cite{Pearl88,CD}.
 
-Reconstruction from rooted triples has a long history, including the work of Aho, Sagiv, Szymanski and Ullman \cite{ASSU}. Kannan, Lawler and Warnow \cite{KLW} reconstruct an evolutionary tree from experiments that return the rooted topology of three chosen leaves, and Brodal, Fagerberg, Pedersen and \"Ostlin \cite{BFPO} determine the number of such experiments needed. Here an experiment returns a single number rather than a topology, and the cost is counted in pair experiments. Our binary design determines all those triples while leaving a matching of leaf pairs untouched. Devroye, Lugosi and Zwiernik \cite{DLZ} study distance queries for latent tree models and noisy reconstruction. Devroye, Lugosi and Zwiernik \cite{DLZ2} and Burova, Calvillo, Lugosi and Zwiernik \cite{BCLZ} test structural properties of a tree from covariance queries without reconstructing it. The dependence on degree in our adaptive result is of the same order as in distance reconstruction. We use the distance lower bound of Bastide and Groenland \cite{BG} on a symmetric subfamily, with the reduction in Section 22 and an extension to all sizes in Section 23.
+As a function of the weights, $F$ is an arithmetic formula in which each variable occurs once. Bshouty, Hancock and Hellerstein \cite{BHH} identify such formulas from membership queries by a randomized polynomial-time algorithm, Angluin, Aspnes, Chen and Reyzin \cite{AACR} learn hidden circuits from their output under value injection, and Tadepalli and Russell \cite{TR} learn tree-structured causal models with hidden internal variables from random examples together with experiments that return the conditional probability of the root, with the arrows pointing towards the root. Here a counted query has two active variables and its cost is determined exactly.
+
+Reconstruction from rooted triples has a long history, including the work of Aho, Sagiv, Szymanski and Ullman \cite{ASSU}. Kannan, Lawler and Warnow \cite{KLW} reconstruct an evolutionary tree from experiments that return the rooted topology of three chosen leaves, and Brodal, Fagerberg, Pedersen and \"Ostlin \cite{BFPO} determine the number of such experiments needed. Here an experiment returns a single number rather than a topology, and the cost is counted in pair experiments. Our binary design determines all those triples while leaving a matching of leaf pairs untouched. Devroye, Lugosi and Zwiernik \cite{DLZ} study distance queries for latent tree models and noisy reconstruction. Devroye, Lugosi and Zwiernik \cite{DLZ2} and Burova, Calvillo, Lugosi and Zwiernik \cite{BCLZ} test structural properties of a tree from covariance queries without reconstructing it. The dependence on degree in our adaptive result is of the same order as in distance reconstruction, where King, Zhang and Zhou \cite{KZZ} determine the number of exact leaf distances needed for a tree of bounded degree and Gardiner, Andrew, Gan, Honorio and Umboh \cite{GAGHU} show that the earlier algorithm of Hein \cite{Hein} attains it. For the matching lower bound we take the symmetric family of Bastide and Groenland \cite{BG} and count the possible answer histories in Section 22. Section 23 extends the bound to all sizes.
 
 The proofs below concern active choice of the evidence and absolute error in a returned probability. They make no assumptions about sampling precision or how a physical experiment would implement that choice.
 
-\pg{3. Conditional intervals}\phantomsection\label{place3}
+\pg{3}\section{Conditional intervals}\label{place3}
+\leavevmode\phantomsection\label{nt:pv}%
 For every vertex let $p_v=\E X_v$, $\sigma_v^2=p_v(1-p_v)$ and $c_v=\Cov(R,X_v)$. In particular $c_o=\sigma_o^2$. For $v$ the parent of $w$,
 \[
  \frac{c_w}{c_v}=q_w(1)-q_w(0).
  \tag{2}
 \]
+\leavevmode\phantomsection\label{nt:orient}%
 Indeed $\E[X_w\mid X_v]$ is affine with this slope, and the subtree is independent of its exterior given $X_v$. Thus every $c_v$ is nonzero. Orient each hidden state so $c_v>0$ for every interior $v$. The leaf sign stays observable.
 
 For an oriented vertex define the endpoints
+\unskip\phantomsection\label{nt:lu}%
 \[
  \ell_v=\E[R\mid X_v=0]-p=-\frac{c_v}{1-p_v},
  \qquad u_v=\E[R\mid X_v=1]-p=\frac{c_v}{p_v}.
@@ -172,8 +185,10 @@ The interval at a child lies strictly inside the parent interval. Conversely, as
 
 \emph{Proof.} For each state of the child the conditional mean is a strict convex combination of the parent means. Conversely, on endpoints $\ell<0<u$ assign masses $u/(u-\ell)$ and $-\ell/(u-\ell)$, making their mean zero. For child endpoint $z$ use the reverse transition probability $(z-\ell_v)/(u_v-\ell_v)$ of parent state one. These two probabilities are distinct and in $(0,1)$. Averaging gives exactly the assigned parent marginal. Bayes' rule gives positive forward kernels with nonzero slopes. Generate the tree downwards. Conditioning upwards verifies the assigned means by induction. Every choice was forced.\proofend
 
-\pg{4. The line attached to a branch}\phantomsection\label{place4}
+\pg{4}\section{The line attached to a branch}\label{place4}
+\leavevmode\phantomsection\label{nt:anc}%
 With $i\ne j$, let $v=\anc(i,j)$ denote their last common ancestor. Write $b_i=c_i$ at a leaf. The two parameters at any interior vertex are
+\unskip\phantomsection\label{nt:WK}%
 \[
  W_v=\frac{\sigma_v^2}{c_v^2}=-\frac1{\ell_v u_v},
  \qquad K_v=\frac{1-2p_v}{c_v}=W_v(\ell_v+u_v).
@@ -183,10 +198,12 @@ They specify the two roots of $1+K_v z-W_v z^2=0$. Strict descent increases $W$ 
 
 \bx{Lemma 2. Each reading gives one point on a line}
 For one experiment put
+\unskip\phantomsection\label{nt:abd}%
 \[
  a=F(se_i)-p,\quad b=F(te_j)-p,\quad d=F(se_i+te_j)-p .
 \]
 Then
+\unskip\phantomsection\label{nt:L}%
 \[
  d=\frac{a+b+K_v ab}{1+W_v ab},
  \qquad L:=\frac{d-a-b}{ab}=K_v-W_vd .
@@ -194,6 +211,7 @@ Then
 \]
 All denominators are nonzero for $s,t\ne0$ in the allowed domain.
 
+\leavevmode\phantomsection\label{nt:tilt}%
 \emph{Proof.} Divide the likelihood at $i$ by its expectation. The result is $1+x_i(X_i-p_i)$ where $x_i=s/(1+p_i s)$, so $a=b_i x_i$. The corresponding formula for $j$ gives $b=b_j x_j$. Set $Y=X_v-p_v$. Conditional on $X_v$, the root and the two leaves are independent, allowing a constant root when $v=o$. The conditional centered means are
 \[
  \E[R-p\mid X_v]=c_v Y/\sigma_v^2,\qquad
@@ -207,10 +225,12 @@ and similarly for $j$. The second identity follows by taking the covariance with
 Expanding the two normalized likelihoods proves (5). Their product is positive and the single increments are nonzero.\proofend
 
 \bx{The root line is known}
+\leavevmode\phantomsection\label{nt:rootline}%
 The root has $W_o=1/[p(1-p)]$ and $K_o=(1-2p)W_o$. Once $p$ is read, this line can be tested without any pair calibration. This will matter when one random observation is used in place of two prescribed observations.
 
-\pg{5. Two observations on a line}\phantomsection\label{place5}
+\pg{5}\section{Two observations on a line}\label{place5}
 \bx{Lemma 3. The horizontal coordinate varies strictly}
+\leavevmode\phantomsection\label{nt:tilted}%
 Fix a first tilt $s>-1$ on $i$. Under that tilt let $p_j'$ be the probability of one at $j$ and $b_j'$ its covariance with the root. With $v=\anc(i,j)$ we have
 \[
  d(t)=a+\frac{b_j't}{1+p_j't},\qquad
@@ -219,12 +239,14 @@ Fix a first tilt $s>-1$ on $i$. Under that tilt let $p_j'$ be the probability of
 \]
 The tilt changes the marginal of $X_v$ while leaving the conditional joint law of $R$ and $X_j$ given $X_v$ unchanged. The latter variables have affine conditional means and are conditionally independent. Their covariance therefore scales with the variance of $X_v$. This proves (6) and shows $d(t)$ is strictly monotone, even for a decreasing channel.
 
+\leavevmode\phantomsection\label{nt:gk}%
 For $s\ge0$ the two conditional mean likelihoods $g_0,g_1$ at $v$ belong to $[1,1+s]$. The variance ratio is $g_0g_1/[(1-p_v)g_0+p_vg_1]^2$, between $(1+s)^{-1}$ and $1+s$. In particular at $s=1$,
 \[
  |d(2)-d(1)|=\frac{|b_j'|}{(1+p_j')(1+2p_j')}\ge |b_j|/12.
  \tag{7}
 \]
 
+\phantomsection\label{nt:figthree}%
 \begin{center}
 \begin{picture}(380,122)
 \color{graytone}
@@ -244,6 +266,7 @@ For $s\ge0$ the two conditional mean likelihoods $g_0,g_1$ at $v$ belong to $[1,
 \captext{Figure 3. Horizontal separation is guaranteed by the signal at the varied leaf. The picture uses increasing horizontal coordinates. The same formula works with the opposite order.}
 
 \bx{Calibrating the leaves}
+\leavevmode\phantomsection\label{nt:calib}%
 Writing $a_i=F(e_i)-p$ and $a_i'=F(2e_i)-p$ gives
 \[
  p_i=\frac{a_i}{2(a_i'-a_i)}-\frac12,\qquad
@@ -252,10 +275,11 @@ Writing $a_i=F(e_i)-p$ and $a_i'=F(2e_i)-p$ gives
 \]
 Here $|a_i'-a_i|=|b_i|/[(1+p_i)(1+2p_i)]\ge |b_i|/6$. Thus for every pair the two prescribed queries $(1,1)$ and $(1,2)$ determine its line by (5) and (7).
 
-\pg{6. Reconstructing the entire law}\phantomsection\label{place6}
+\pg{6}\section{Reconstructing the entire law}\label{place6}
 \bx{Theorem 4. Deterministic identification}
 The baseline, the two single-leaf observations in (8) and two pair experiments per unordered pair determine topology and law up to hidden state exchange.
 
+\leavevmode\phantomsection\label{nt:S}%
 \emph{Proof.} Write $W_{ij},K_{ij}$ for the recovered coefficients. Start with all leaves. In any set $S$ consisting of the descendants of one true vertex $v$, with $|S|>1$, take
 \[
  w=\min_{i\ne j\in S} W_{ij}.
@@ -278,19 +302,23 @@ This reconstruction is unique. Conversely every exchange of a hidden bit merely 
 \bx{Other backgrounds}
 Suppose there is a fixed known background $s^0_i>-1$, and experiments can multiply that likelihood by factors at up to two leaves. The fixed likelihood gives a new Markov tree. Indeed, summing descendant factors gives a strictly positive likelihood vector at each child. Multiplying each column of an edge table by the corresponding child likelihood and normalizing each row preserves positivity and the nonzero determinant. The root marginal is updated by the likelihood at the root.
 
+\leavevmode\phantomsection\label{nt:background}%
 In the original coordinates a further factor $1+t_i X_i$ is realized by $s_i=s_i^0+(1+s_i^0)t_i$. Apply the reconstruction to the updated tree and undo the background with factors $1-s_i^0 X_i/(1+s_i^0)$. This is an exact identification statement. Noise bounds below use the parameters of the law at which measurements are taken.
 
-\pg{7. Derivatives through order three suffice}\phantomsection\label{place7}
+\pg{7}\section{Derivatives through order three suffice}\label{place7}
+\leavevmode\phantomsection\label{nt:Cij}%
 An alternative experiment reports derivatives at zero. Denote derivatives by subscripts and put $C_{ij}=\Cov(X_i,X_j)$ for distinct leaves. The preceding argument gives the following reduction.
 
 \bx{Proposition 5. A restricted third derivative array}
 The baseline and
+\unskip\phantomsection\label{nt:Fiij}%
 \[
  F_i,\quad F_{ii}\quad (1\le i\le n),\qquad
  F_{ij},\quad F_{iij}\quad (i<j)
 \]
 determine the law. Mixed derivatives in three distinct directions are unnecessary. The complete second derivative array together with all data of lower order can fail to determine topology even for three leaves.
 
+\leavevmode\phantomsection\label{nt:expand}%
 \emph{Proof.} In (5) write $a=b_i s/(1+p_i s)$ and $b=b_j t/(1+p_j t)$. Keeping terms through total degree three gives the expansion in the increments
 \[
  d=a+b+K_vab-W_v(a^2b+ab^2)+O((|a|+|b|)^4).
@@ -303,15 +331,17 @@ The corresponding derivatives in $s,t$ are
 \end{align*}
 Thus $p_i,b_i$ are known and $F_{iij}$ gives $C_{ij}$, hence $W_v=C_{ij}/(b_i b_j)$. Section 6 applies.
 
+\leavevmode\phantomsection\label{nt:gamma}%
 For failure at order two take all marginals equal to $1/2$. Write $\gamma$ for the common path correlation from the root to each leaf. A fair edge with correlation $\theta$ has conditional probabilities $(1-\theta)/2,(1+\theta)/2$. Use a root with one leaf and one two-leaf child, called a cherry. Give the lone edge correlation $\gamma$, the edge to the cherry correlation $r$ and its two remaining edges correlation $\gamma/r$, where $0<\gamma<r<1$. Along paths correlations multiply, by affine regression on a bit. Thus $b_i=\gamma/4$ for every leaf. All $K_v$ vanish, all $p_i=1/2$ and the second order data are independent of the choice of cherry.\proofend
 
 \bx{Why the repetition matters}
 In the example the first signal of the common path appears through the denominator of (5). Its leading contribution is $-W_v(a^2b+ab^2)$. This same cubic term controls the worst possible precision of topology recovery.
 
-\pg{8. A single query can miss a hidden branch}\phantomsection\label{place8}
+\pg{8}\section{A single query can miss a hidden branch}\label{place8}
 \bx{Lemma 6. A refinement through one prescribed point}
 Start with a vertex $v$ of at least three children, including two individual leaves $i,j$. Retain all existing intervals. Insert an intermediate vertex $u$ over just $i,j$. One may choose its interval so that all single-leaf responses, all responses on other pairs, and \emph{one prescribed} two-leaf response on $i,j$ are unchanged. There are infinitely many such choices.
 
+\leavevmode\phantomsection\label{nt:refine}%
 \emph{Proof.} Let $d$ be the original centered reading at that experiment, or zero if there is no prescribed experiment. Given $X_v$, evidence below $v$ is independent of the root. The reading is a strict average of the two conditional root means, so $\ell_v<d<u_v$. For $h>0$ small, put
 \[
  W_u=W_v+h,\qquad K_u=K_v+hd .
@@ -348,7 +378,7 @@ It is positive at zero and negative at both old endpoints. Its two roots converg
 
 The starting star may have all correlations positive. By retaining the orientation at each leaf, every channel in the refined model is then increasing.
 
-\pg{9. Exact deterministic counts}\phantomsection\label{place9}
+\pg{9}\section{Exact deterministic counts}\label{place9}
 \bx{Theorem 7. Arbitrary degrees}
 For $n\ge3$, any deterministic adaptive procedure guaranteed to recover the topology needs at least $2C$ pair experiments on some input. This also gives the exact cost for the law.
 
@@ -359,6 +389,7 @@ For $n\ge3$ and binary branching the exact nonadaptive cost for topology is $2(C
 
 \emph{Lower bounds.} We must allow the list to depend on all the single-leaf responses. Fix every vertex fair for an initial construction and give every leaf the same root path correlation $\gamma>0$, chosen sufficiently small. More explicitly, any required initial skeleton of at most $n$ leaves can have all internal edges of correlation $1/2$ and terminal edge correlations chosen to yield the same $\gamma=2^{-2n}$. Thus the baseline and all single-leaf curves are fixed before the skeleton is selected.
 
+\leavevmode\phantomsection\label{nt:deficient}%
 Call a pair deficient if queried at most once. For the degree-three claim take a deficient pair $x,y$ and a third leaf $z$. Give them a common parent with three children, at the root for $n=3$, and otherwise as one child of a binary root with the remaining leaves below its other child. Refining $x,y$ as in Lemma 6 changes topology and preserves all observations.
 
 For binary branching and a deficient pair, use two different positive values of $h$ in (11). Both refined trees are binary and the laws differ. For topology alone, if $x,y$ and $x,z$ are deficient, refine the first pair in one model and the second pair in another. Each model agrees with the same unresolved skeleton on the full design. Thus deficient pairs must form a matching. At least $C-\lfloor n/2\rfloor$ pairs need two experiments apiece.\proofend
@@ -366,7 +397,8 @@ For binary branching and a deficient pair, use two different positive values of 
 \bx{Why the construction respects the model class}
 The skeleton with three children is a convenient source of common data. For the binary lower bounds it is the two refined trees that are compared. Their single-leaf curves are exactly the predetermined ones, including at probes that were never explicitly used by the design.
 
-\pg{10. Recovering a binary tree with missing pairs}\phantomsection\label{place10}
+\pg{10}\section{Recovering a binary tree with missing pairs}\label{place10}
+\leavevmode\phantomsection\label{nt:triple}%
 \emph{Upper bound for Theorem 8.} Omit a maximum matching and use $(1,1)$ and $(1,2)$ on every other pair. In each triple at least two pairs were measured. Relabel them $ix,iy$. The binary branching condition implies that exactly one pair in the triple has a strictly lower common ancestor in the tree, hence a larger value of $W$. Consequently
 \[
 \begin{array}{c|ccc}
@@ -404,7 +436,7 @@ A cherry $xy$ whose pair is omitted may still have a free interval even after al
 
 For $n=2$ the only allowed shape is the root with two leaves. The single-leaf observations give the two kernels directly from (10), without pair experiments.
 
-\pg{11. Random strengths and zero error}\phantomsection\label{place11}
+\pg{11}\section{Random strengths and zero error}\label{place11}
 \bx{Theorem 9. Exact adaptive costs with continuous randomization}
 For $n\ge3$ allow independent uniform real draws on $[1,2]$ and exact real arithmetic and comparisons. Require almost sure correctness on each fixed input. The minimum worst-input expected cost is $C$ for both topology and law. For the law an optimal procedure also stops by $C+1$ on every run, and this cap is sharp. If strengths on the star transcript belong to a countable set, the minimum worst-input expected cost is $2C$ for either target.
 
@@ -416,25 +448,29 @@ For each pair independently draw a first probe $(1,t)$ with $t$ uniform on $[1,2
 \bx{A lower bound for the largest possible bill}
 For the law, even a continuous procedure cannot stop by $C$ almost surely on every input. Indeed on a star it would read every pair once. Some fixed pair would come last on a set of tapes of positive probability. Make it a cherry with the same singles and vary its two coefficients with a density on a feasible open rectangle. On those tapes only the last reading can change. One reading cannot identify two such coefficients, by the change of variables in Section 13. Fubini gives a fixed input on which correctness or the cap fails with positive probability. We assume joint measurability in the tape and the data throughout.
 
-\pg{12. An insertion rule with a uniform cap}\phantomsection\label{place12}
+\pg{12}\section{An insertion rule with a uniform cap}\label{place12}
 Keep the reduced tree on the leaves already used, retaining the root and suppressing all other unary vertices. We first ensure that at least two root children are represented. Every retained branching vertex keeps its original line. Its transition from the preceding retained vertex may now be a product of several channels, which is still admissible by strict nesting.
 
 \bx{An insertion into a known tree on $k$ leaves}
+\leavevmode\phantomsection\label{nt:newleaf}%
 A new leaf $z$ either attaches at an existing internal vertex or introduces just one new vertex on an old edge. For each old leaf $x$ the line of $zx$ is on the path to $x$ in the enlarged tree. Test its first point against the old lines on that path. There is at most one match, since $W$ strictly increases down the path. A nonmatch discovers the new vertex. Repeat this pair to determine its line. Its $W$ locates the edge, including a possible terminal edge, so the insertion is finished. If all pairs have known labels, their deepest vertex is the attachment point. This also explains why labels in unrelated branches need not be distinct.
 
 \bx{Saving a probe before spending one}
+\leavevmode\phantomsection\label{nt:childA}%
 Suppose the root has a child class $A$ with $2\le |A|<k$. Start with $x\in A$. A root reading puts $z$ outside $A$, so all remaining pairs into $A$ may be skipped. A nonroot reading puts it inside, so every pair to the complement is known. In either case at most $k-1$ first probes and one repeat suffice. The same bound holds if we already know $z$ belongs to a specified root class, even a singleton. Count any earlier first probe in this budget.
 
 \bx{The only step that can go over budget}
+\leavevmode\phantomsection\label{nt:J12}%
 If the old tree is a star, inspect its leaves in a fresh uniform order, stopping at a nonroot reading and repeating that pair. Either the tree stays a star at cost $k$, or a cherry is created at cost $J+1$, where $J$ is uniform on $\{1,\ldots,k\}$. In the latter case
 \[
  \E(J+1)=(k+3)/2\le k\quad(k\ge3),\qquad J+1\le k+1. \tag{12}
 \]
 A proper nonsingleton class, once present, persists. Thus there can be only one overrun. To make this count valid from the start we need an initialization with the same property.
 
-\pg{12a. Starting with four leaves}\phantomsection\label{place12a}
+\pg{12a}\section{Starting with four leaves}\label{place12a}
 For $n=3$, read pairs in uniform order up to the first nonroot reading. Repeat that pair and stop. The star costs three. A cherry costs $J+1$ with $J$ uniform on $\{1,2,3\}$, so the mean is three and the cap is four.
 
+\leavevmode\phantomsection\label{nt:inside}%
 For $n\ge4$, take any four leaves and assign the names $1,2,3,4$ uniformly at random. Say a pair is \emph{inside} if its point is off the root line. This is the equivalence test for membership in the same root child. Start with $12,34$. Do not yet pay for any repeat.
 
 \bx{Both pairs are inside}
@@ -450,11 +486,12 @@ Complete $12$ by a repeat. If the second inside point misses this line, repeat i
 
 The internal cost is four except when the untested edge is a cherry, when it is five. For a resolved triple the latter event has probability $1/3$ since the common endpoint of the two probes is uniform in the triple.
 
-\pg{12b. Combining the budgets}\phantomsection\label{place12b}
+\pg{12b}\section{Combining the budgets}\label{place12b}
 \bx{If a single class contains the first four leaves}
 Probe from leaf $1$ to further leaves until finding a leaf $b$ in a different root class. It exists since the root branches. The first probes within the original class form a tree, rooted for bookkeeping at $1$. Start the reconstruction with $1,b$, at cost one. Insert the other tested leaves in any parent-before-child order in the bookkeeping tree. Each has just one prepaid first probe to its parent and belongs to the class of $1$. The known-class bound of Section 12, including the prepaid probe, charges each insertion at most $k$ when $k$ leaves are already present. No overrun is used.
 
 \bx{If the first four span the root}
+\leavevmode\phantomsection\label{nt:resolved}%
 In the following table a triple is resolved when it contains a cherry. The mean averages over the names of the four leaves. For the row $2+2$, the three possible initial matchings give costs five, six and seven. For $2+1+1$ the possible locations of the unique inside pair give $5,5,5,6,6,7$.
 \begin{center}
 \renewcommand{\arraystretch}{1.19}
@@ -473,20 +510,23 @@ $3+1$, resolved & $3/2+13/3=35/6$ & $7$\\
 At cost seven a proper nonsingleton class is already present. When the four-leaf tree is a star the first four have cost exactly six.
 
 \bx{Finishing the proof of Theorem 9}
+\leavevmode\phantomsection\label{nt:rtested}%
 Insert all remaining leaves in any fixed order. The initialization either has expected cost at most six, or has a pointwise bound $\binom r2$ through the first $r$ tested leaves in the single-class case. Every subsequent insertion costs at most $k$ in conditional expectation, by (12) and the nonsingleton-class rule. Summing gives $C$. The only possible excess of one on a path occurs in the four-leaf initialization or at the first creation of a proper nonsingleton class. The two cannot both occur. Cut off exceptional transcripts after $C+1$ probes with any output. Section 6 recovers all transitions from the lines.\proofend
 
 All claims hold for each fixed input. A continuous probe avoids a fixed accidental intersection with probability one. A finite grid again obeys the countable lower bound for zero error.
 
-\pg{13. One common random increment}\phantomsection\label{place13}
+\pg{13}\section{One common random increment}\label{place13}
 \bx{Theorem 10. Exact nonadaptive costs with real randomization}
 For $n\ge3$ the optimal worst-input expected cost of nonadaptive law recovery is $2C$, even for binary branching. For topology it is $C$, with the sole exception among the classes considered here of binary branching on three leaves, where it is two. As before, a design may use all single-leaf data. Randomized procedures are jointly measurable in the random tape and the data.
 
+\leavevmode\phantomsection\label{nt:z}%
 \emph{Upper bound for topology.} Let $m$ be a positive lower bound for $\min_i|b_i|$. It can be obtained exactly from the singles. Draw a single uniform $z$ on $[m/8,m/4]$ and set
 \[
  s_i=\frac{z}{b_i-p_i z},\qquad
  F(s_i e_i)-p=z.
 \]
 Each $|s_i|\le1/3$. Take one pair reading for each unordered pair at those two strengths. The centered reading at $v=\anc(i,j)$ is
+\unskip\phantomsection\label{nt:G}%
 \[
  G_v(z)=\frac{2z+K_v z^2}{1+W_v z^2}.
  \tag{13}
@@ -500,7 +540,7 @@ Fix the common single data from Section 9. If a given pair is queried at most on
 
 Changing variables from $(W,K)$ to $(W,d)$ is smooth and invertible on its image, since $\partial d/\partial K=ab/(1+Wab)\ne0$. An estimate of $W$ from $d$ alone succeeds on a set of area zero. Integrating over the tapes contradicts almost sure correctness for every fixed input.
 
-\pg{14. Why missing pairs cost extra}\phantomsection\label{place14}
+\pg{14}\section{Why missing pairs cost extra}\label{place14}
 For degrees up to at least three, if a pair is omitted with positive probability, compare two fixed models as in Section 9. The two models have identical single-leaf data and differ only on that pair. This proves the lower bound $C$. The binary case needs an additional argument.
 
 \bx{Binary lower bound for topology, $n\ge4$}
@@ -512,9 +552,10 @@ Fix a tape in the event. Supply missing measurements so that exactly one reading
 
 With the two $W$'s fixed, the two readings have nonzero derivatives in their respective $K$'s and zero derivatives in the other $K$. Thus each image law has positive density throughout a neighborhood of the same point, by the change of variables with the two $W$'s retained and then integrated out. No decision is correct almost surely under both laws. Fubini's theorem now contradicts pointwise almost sure success, proving the claim.
 
+\leavevmode\phantomsection\label{nt:romit}%
 If $r$ pairs are omitted, there are $r(n-2)$ requirements. A doubled pair meets at most two, one per endpoint, because the omissions form a matching. At least $r(n-2)/2\ge r$ pairs must be doubled. Hence the total cost is at least $C$.\proofend
 
-\pg{14a. Tilting a third leaf}\phantomsection\label{place14a}
+\pg{14a}\section{Tilting a third leaf}\label{place14a}
 \bx{Theorem 10a. A deterministic saving with triples}
 Allow support of size three. Charge one experiment for either two or three leaves. For $n\ge3$ and arbitrary branching the optimal deterministic worst-case cost for the law lies between
 \[
@@ -525,6 +566,7 @@ The same bounds hold for topology. In particular the upper bound is strictly les
 \emph{Lower bound.} On a star, every pair has to occur together at least twice. If it occurs just once, match its reading by the refinement in Lemma 6. Even a third tilt in that experiment gives the same answer. Indeed the tilted pair has the same root posterior and the third leaf is conditionally independent given the root. Experiments containing at most one member of the pair agree by construction. A missed pair is easier. Each experiment covers at most three pairs.
 
 \bx{Combining evidence}
+\leavevmode\phantomsection\label{nt:A}%
 Write $A$ for a line with parameters $W_A,K_A$, and set
 \[
  T_A(a,b)=\frac{a+b+K_Aab}{1+W_Aab}.
@@ -533,32 +575,36 @@ The derivation of (5) works for any two positive likelihoods supported on distin
 
 Add two leaves $i,j$ to a set of $k$ leaves whose mutual lines are known. No assumption on whether that set spans the root is needed. Spend two readings to find $A$, the line of $ij$. Set $z=m/8$ using $m=\min_r|b_r|$. As in Section 13 choose the two tilts so both increments equal $z$. Then $d=T_A(z,z)>0$ since $|K_A|\le1/m$ by (2).
 
+\leavevmode\phantomsection\label{nt:oldh}%
 For each old leaf $h$, use two triple readings. Vary the increment $t$ of $h$ between $z$ and $2z$, keeping $i,j$ fixed. The centered response is
+\unskip\phantomsection\label{nt:H}%
 \[
  H(t)=\frac{d+N t}{1+D t}.
 \]
 It is strictly increasing by the compositions on the next page. Thus the two readings determine $D,N$ uniquely.
 
-\pg{14b. Sorting the leaves by one coefficient}\phantomsection\label{place14b}
+\pg{14b}\section{Sorting the leaves by one coefficient}\label{place14b}
 Let $v$ be the ancestor of $i,j$ with line $A$. Three cases exhaust the old leaves.
 \begin{enumerate}
-\item If $h$ is outside the subtree at $v$, the other two pairs have a common line $B$ strictly above $A$. Then $H(t)=T_B(d,t)$, so $D=W_Bd<W_A d$. Recover $W_B=D/d$ and $K_B=(N-1)/d$.
+\item\phantomsection\label{nt:Bline} If $h$ is outside the subtree at $v$, the other two pairs have a common line $B$ strictly above $A$. Then $H(t)=T_B(d,t)$, so $D=W_Bd<W_A d$. Recover $W_B=D/d$ and $K_B=(N-1)/d$.
 \item If $h$ belongs to a third child of $v$, both lines are $A$ and $D=W_A d$.
 \item Otherwise $h$ is in the same child as one of $i,j$. Its line with that leaf is some $B$ strictly below $A$. Its line with the other leaf is $A$. In either orientation
 \[
  H(t)=T_A(z,T_B(z,t)),\quad
  D-W_A d=\frac{z\big((W_B-W_A)+W_Az(K_B-K_A)\big)}{1+W_A z^2}>0 .
 \]
+\leavevmode\phantomsection\label{nt:cross}%
 To see the sign, put $r=(K_B-K_A)/(W_B-W_A)$. Evaluating $1+K_Ax-W_Ax^2$ at the two endpoints for $B$ gives $\ell_B<r<u_B$. Hence $1+W_Azr>0$, since both $r$ and $z$ lie strictly inside the interval for $A$. In fact $|c_v|\ge m$ makes both endpoint magnitudes at least $m$. Invert $T_A(z,\cdot)$ and use the two recovered values of $T_B(z,t)$ to find $B$.
 \end{enumerate}
 The derivative of $T_A(a,t)$ in $t$ is $(1+K_Aa-W_Aa^2)/(1+W_Aat)^2$. It is positive for the inputs above. In the first case $d$ is strictly inside the interval for $B$ as it comes from positive likelihoods below that vertex.
 
 \bx{One decision orients the entire third group}
+\leavevmode\phantomsection\label{nt:hzero}%
 Pick $h_0$ in the third group if it is nonempty. Its line with $i$ is either the known $A$ or its recovered $B$. One experiment distinguishes them. Compute predictions at $(1,1)$ and $(1,2)$ and choose a strength at which they differ, which exists by Lemma 3. For every other $h$ in this group, $W_{h_0 h}>W_A$ holds exactly when $h$ is in the same child as $h_0$. Thus all labels are oriented at once.
 
 Start with zero or one leaves according to parity. Adding two leaves costs $2k+2$ plus at most one decision, versus $2k+1$ new pairs. No decision is needed at $k=0$. The accumulated excess is at most $n-1$.\proofend
 
-\pg{14c. Reading a group of experiments}\phantomsection\label{place14c}
+\pg{14c}\section{Reading a group of experiments}\label{place14c}
 \bx{Three possible positions of an older leaf}
 \begin{center}
 \begin{picture}(428,187)
@@ -598,22 +644,25 @@ Start with zero or one leaves according to parity. Adding two leaves costs $2k+2
 Take fair marginals, $W_A=8$, $m=1/16$ and $z=1/128$. Then $d=32/2049$. The left tree with $W_B=4$ gives $D=128/2049$. The middle tree gives $256/2049$, and the right tree with $W_B=16$ gives $384/2049$. Each example is possible with leaf signal $m$. Supply another root child when the illustrated top vertex is below the root.
 
 \bx{Computing the diagnostic}
+\leavevmode\phantomsection\label{nt:Htwo}%
 Write $H_1=H(z)$ and $H_2=H(2z)$. Eliminating the numerator coefficient gives
 \[
  D=\frac{(H_1-d)/z-(H_2-d)/(2z)}{H_2-H_1}.
 \]
 The orientation decision in the last case uses an additional pair experiment, shared across the group. The count of $C+n-1$ allows for the most expensive outcome at each step. It makes no assertion about a noisy denominator estimate.
 
-\pg{15. A robust rule for symbolic labels}\phantomsection\label{place15}
+\pg{15}\section{A robust rule for symbolic labels}\label{place15}
 In (13) one can dispense with comparisons between remote levels of the tree. This is related to reconstruction from symbolic ultrametrics by B\"ocker and Dress \cite{BD}. The following elementary version includes a deterministic error tolerance.
 
 \bx{Lemma 11. Only neighboring levels need separation}
+\leavevmode\phantomsection\label{nt:g}%
 Assign an arbitrary real number $g_v$ to each interior vertex. Suppose that $|g_v-g_w|>6\eta$ whenever $w$ is an interior child of $v$. Suppose that for all pairs
 \[
  |y_{ij}-g_{\anc(i,j)}|\le\eta .
 \]
 Then the rooted tree is uniquely recovered, even if the label of a vertex repeats at its grandchild.
 
+\leavevmode\phantomsection\label{nt:center}%
 \emph{Proof.} At a true clade $S$ of size at least two with root $v$, try every reading within $S$ as a center $c$. Join leaves $i,j$ in a graph if $|y_{ij}-c|>2\eta$. Choose a center giving the largest number of connected components.
 
 For a center read from a pair with ancestor $v$, every edge across its child classes is absent. Inside each nonsingleton child, all edges crossing its own child classes are present by separation. These edges alone give a connected complete multipartite graph. Thus the components are exactly the desired classes.
@@ -639,8 +688,10 @@ Any disconnected graph from another center must miss some edge across children o
 \end{center}
 \captext{Figure 7. Centering at the root reading $A$ leaves a connected class for the three leaves meeting at $B$. A singleton child is an isolated vertex. The proof needs just a connected spanning graph within each class.}
 
-\pg{16. A finite random grid with noise}\phantomsection\label{place16}
+\pg{16}\section{A finite random grid with noise}\label{place16}
+\leavevmode\phantomsection\label{nt:eps}%
 Suppose each oracle answer has absolute error at most $\eps$, even chosen adversarially. Let $m>0$ and $\delta>0$ satisfy
+\unskip\phantomsection\label{nt:rho}%
 \[
  |b_i|\ge m,\qquad |\rho_e|\le1-\delta ,
  \qquad \rho_e=\corr(X_v,X_w)\quad(e=vw).
@@ -654,6 +705,7 @@ The bounds $m,\delta$ may be conservative. By (2), $|c_v|\ge m$ everywhere. Thus
 The first identity follows from (2) and $\rho_{vw}=(c_w/c_v)\sigma_v/\sigma_w$.
 
 \bx{Theorem 12. One reading per pair}
+\leavevmode\phantomsection\label{nt:Ng}%
 If $\eps\le m/1024$, a nonadaptive pair design using one uniform draw from $N_g$ choices has probability of topology error at most
 \[
  (n-2)\left(\frac1{N_g}+\frac{126000\eps}{\delta m^3}\right).
@@ -663,13 +715,15 @@ It uses extra single-leaf readings when $\eps>0$.
 
 \emph{Proof.} Choose the midpoint $z$ of a uniformly selected cell of the equal subdivision of $[m/8,m/4]$. If $\eps=0$, use Section 13. Otherwise bisect on $[-1/2,1/2]$ to achieve an observed single increment within $3\eps$ of $z$. The endpoint increments bracket $z$ with slack at least $m/12$ in either orientation. Each measured increment has error at most $2\eps$. A comparison outside the stopping band is safe, and the derivative of the true increment has magnitude at most $4|b_i|\le1$, guaranteeing termination. Every true increment obtained is within $5\eps$ of $z$.
 
+\leavevmode\phantomsection\label{nt:pprime}%
 For either increment, the derivative of the centered pair reading with respect to that increment has magnitude at most eight on this box. For example, differentiate in $s_i$ and divide by the derivative of the corresponding single increment. By (6) the covariance ratio after tilting $j$ is at most two, also for negative strengths in the box because its likelihood ratio is at most two. The remaining factor is $[(1+p_i s_i)/(1+p_i' s_i)]^2\le4$, where $p_i'$ is the marginal after tilting $j$. Thus the measured pair increments are within $\eta=82\eps$ of (13), including baseline error.
 
-\pg{17. Controlling collisions on the grid}\phantomsection\label{place17}
+\pg{17}\section{Controlling collisions on the grid}\label{place17}
 Differentiation on the chosen interval gives
 \[
  G_v'(z)=\frac{2(1+K_v z-W_v z^2)}{(1+W_v z^2)^2}\ge1 ,
 \]
+\leavevmode\phantomsection\label{nt:hr}%
 since $|K_v z|\le1/4$ and $0\le W_v z^2\le1/64$. For an interior edge $vw$ put $h=W_w-W_v$ and $r=(K_w-K_v)/h$. Direct subtraction gives
 \[
  G_w(z)-G_v(z)=\frac{h z^2}{1+W_w z^2}\,[r-G_v(z)].
@@ -702,8 +756,9 @@ The bad set lies in an interval of length at most $15744\eps/(\delta m^2)$. The 
 
 At zero noise one can take $N_g$ finite and make the failure probability arbitrarily small. This does not give zero error on every input. For adversarial noise, Section 18 gives a deterministic guarantee independent of $n$ by doubling the number of pair readings.
 
-\pg{17a. Why the factor in the grid bound is necessary}\phantomsection\label{place17a}
+\pg{17a}\section{Why the factor in the grid bound is necessary}\label{place17a}
 \bx{Theorem 12a. Adaptive lower bound at the one-per-pair budget}
+\leavevmode\phantomsection\label{nt:xl}%
 Fix $n\ge3$, $0<m\le1/64$, $0<\delta\le1/4$ and put $x=(n-1)\min(1,\eps/(128\delta m^3))/96$. Consider any randomized procedure with worst-input expected cost at most $C$, even with exact singles and adaptation to previous pair readings. The worst probability of a topology error under (14), with a fixed error of at most $\eps$ at each query, is at least
 \[
  \frac{x}{4(1+x)}.
@@ -711,7 +766,9 @@ Fix $n\ge3$, $0<m\le1/64$, $0<\delta\le1/4$ and put $x=(n-1)\min(1,\eps/(128\del
 Together with Theorem 12 this gives order $\min(1,n\eps/(\delta m^3))$ for positive $\eps$, uniformly in this parameter range. One may take $N_g$ sufficiently large in (16). For larger errors the trivial upper bound of one suffices. For $\eps=0$ use Section 13.
 
 \bx{A random collection of possible cherries}
+\leavevmode\phantomsection\label{nt:M}%
 Use a fair root and fair leaves with $b_i=m$. Start from a star. Choose a matching $M$ of arbitrary size, including possibly the empty matching, with probability proportional to $\lambda^{|M|}$ where $\lambda=1/(8n)$. Insert cherries precisely at the pairs in $M$. For each independently sample a uniform $\alpha$ in $[-6m,6m]$ and take its line to be
+\unskip\phantomsection\label{nt:cherryh}%
 \[
  W=4+h,\quad K=h\alpha,\qquad h=16\delta .
 \]
@@ -744,7 +801,8 @@ All models have the same free data. Only queries at a matched pair can depend on
 \end{center}
 \captext{Figure 9. A cherry at $45$ can be invisible while the one at $12$ is detected. Removing the invisible cherry preserves the entire sequence of choices and readings.}
 
-\pg{17b. A matching after adaptive observations}\phantomsection\label{place17b}
+\pg{17b}\section{A matching after adaptive observations}\label{place17b}
+\leavevmode\phantomsection\label{nt:pi}%
 For arbitrary legal strengths on a pair, let $a,b$ be its single increments and $d$ its centered star reading. Then
 \[
  |a|,|b|<2m,\qquad |d|\le\frac{4m}{1-16m^2}<5m .
@@ -761,21 +819,24 @@ Consequently one prescribed experiment has probability at least
 of hiding that cherry if present. Indeed the interval of radius $\min(m,\eps/(128\delta m^2))$ about $d$ is contained in $[-6m,6m]$. On that interval the corrupted response equals the star prediction. An untested cherry is always hidden.
 
 \bx{Grouping the transcripts}
+\leavevmode\phantomsection\label{nt:VH}%
 Call a queried pair visible if any answer differs from the star. Fix the random tape. The visible pairs $V$ form a matching. Deleting every other cherry leaves exactly the same transcript, by induction on the queries. Conversely, fix $V$ and its parameters and run with just these cherries. If all are visible, a matching $H$ on the unused vertices produces the same transcript precisely when every added cherry hides at every probe listed for it on this run.
 
 The relative weights of these completions, after integrating only the new parameters, are
 \[
  \lambda^{|H|}\prod_{e\in H}p_e ,
 \]
+\phantomsection\label{nt:J17}%
 where $p_e$ is the probability of hiding at all listed probes of $e$. This partitions the input integral by the visible subset and its parameters. It requires no conditioning on a single real-valued transcript. The empty completion has weight one, a maximum. Each completion has a different topology. If $J$ pairs on the unused vertices were queried at most once, their singleton completions have weight at least $\lambda\pi$ each. Thus the fraction of wrong answers in this group is at least $\lambda\pi J/(1+\lambda\pi J)$.
 
 \bx{Averaging}
 Deleting one edge shows that its inclusion probability is at most $\lambda$, so $\E|V|\le\E|M|\le\lambda C$. Discard at most $2n|V|$ pairs incident to visible vertices, and at most half the probe count for repeated pairs. This gives $\E J\ge C-2n\lambda C-C/2=C/4$. Since $J\le C$, the average error is at least $\lambda\pi C/[4(1+\lambda\pi C)]$. Now $\lambda\pi C=x$, and a supremum over fixed inputs is at least the average.\proofend
 
-\pg{18. Two probes at the sharp noise scale}\phantomsection\label{place18}
+\pg{18}\section{Two probes at the sharp noise scale}\label{place18}
 \bx{Theorem 13. Deterministic topology recovery}
 Under (14), if $\eps\le\delta m^3/24000$, the two-probe scheme recovers topology on all trees. The same conclusion holds on binary branching trees using the optimal nonadaptive topology design in Section 10. The partition procedure may use the supplied lower bound $\delta$.
 
+\leavevmode\phantomsection\label{nt:uv}%
 \emph{Proof.} Use hats for measured quantities, reusing a single measured baseline. Put $u=|b_i|$, $v=|b_j|$ for one pair, with $j$ varied. Until the end of the proof $v$ denotes this positive number. At $(s,t)=(1,1),(1,2)$,
 \[
  |a|\ge u/2,\quad |b|\ge v/2,\quad
@@ -783,6 +844,7 @@ Under (14), if $\eps\le\delta m^3/24000$, the two-probe scheme recovers topology
 \]
 The last two inequalities follow by conditioning first on one tilt, as in (6). Also $|a|\le u$, $|b|\le2v$, hence $|d-a-b|\le6\min(u,v)$.
 
+\leavevmode\phantomsection\label{nt:hat}%
 Each increment has error at most $2\eps$. Since $\eps\le m/128$,
 \[
  \frac{|\widehat a\widehat b-ab|}{|ab|}
@@ -790,6 +852,7 @@ Each increment has error at most $2\eps$. Since $\eps\le m/128$,
  \le\frac{9\eps}{\min(u,v)},\qquad
  |\widehat a\widehat b|\ge uv/8 .
 \]
+\leavevmode\phantomsection\label{nt:hatL}%
 Subtracting the quotients in (5) now gives
 \[
  |\widehat L-L|\le (6+6\cdot9)\frac{8\eps}{uv}
@@ -804,21 +867,25 @@ Equation (7) gives $|\widehat d_2-\widehat d_1|\ge v/24$. Also $W\le1/(4uv)$ sin
 \]
 Within a true clade take the minimum estimated $W$. The pairs exceeding this minimum by more than $4\delta$ are exactly the distinct pairs lying in a common child, by (15). In the binary scheme compare any two available heights on a triple, treating differences at most $4\delta$ as equality. These comparisons involve only ancestors on a common path. They reproduce the choices of Sections 6 and 10.\proofend
 
-\pg{18a. The cost of a missing second reading}\phantomsection\label{place18a}
+\pg{18a}\section{The cost of a missing second reading}\label{place18a}
+\leavevmode\phantomsection\label{nt:B}%
 Write $B=(2-\theta)C$, with $0\le\theta\le1$. Consider two ways of imposing this budget. In the first, for every input and error rule the expected number of pair readings is at most $B$. In the second, $B$ is an integer and the number is at most $B$ on every run. In both cases the risk is the worst probability of returning the wrong topology, minimized over all adaptive procedures. Denote the two risks by $\mathcal R_E$ and $\mathcal R_H$.
 
 \bx{Theorem 13a. Intermediate budgets}
+\leavevmode\phantomsection\label{nt:beta}%
 Assume (14), $n\ge3$, $0<m\le1/64$, $0<\delta\le1/4$ and $0<\eps\le\delta m^3/24000$. Put $\beta=\eps/(\delta m^3)$. Uniformly in these parameters,
 \begin{align*}
  \mathcal R_E&\asymp \theta\min\{1,(1+n\theta)\beta\},\\
  \mathcal R_H&\asymp \min\{1,\theta(1+n\theta)\beta\}.
 \end{align*}
+\leavevmode\phantomsection\label{nt:asymp}%
 Here $\asymp$ uses absolute constants. For $\theta=0$ both risks vanish by Theorem 13. Suppose henceforth that $\theta>0$.
 
 \bx{A single possible cherry}
 On the star of Section 17a, some fixed pair has probability at least $\theta/2$ of being used at most once. Consider the equal mixture of that star and its refinement with one random cherry at this pair, with the error rule of Section 17a. On each such tape the refinement gives the identical transcript with probability at least $\pi$ from Section 17b. The average risk is at least $\theta\pi/4$. Here $\pi$ is an absolute constant times $\beta$.
 
 \bx{A matching of possible cherries}
+\leavevmode\phantomsection\label{nt:Q}%
 In Section 17b take $\lambda=\theta/(8n)$. With $Q$ the actual number of pair readings, the number of available pairs satisfies
 \[
  J\ge C-2n|V|-Q/2,\qquad
@@ -826,7 +893,7 @@ In Section 17b take $\lambda=\theta/(8n)$. With $Q$ the actual number of pair re
 \]
 The grouped error is at least $f(J)=\lambda\pi J/(1+\lambda\pi J)$. Under the expected budget, $f(J)\ge(J/C)f(C)$ gives average risk at least $\theta f(C)/4$. Under the cap, $Q\le B$, and $2n|V|\le 3\theta C/8$ with probability at least $1/3$ by Markov's inequality. Hence $J\ge\theta C/8$ on that event. This gives risk at least $f(\theta C/8)/3$. Since $\lambda C=\theta(n-1)/16$, combining with the single cherry proves both lower bounds.
 
-\pg{18b. How much a partial tree saves}\phantomsection\label{place18b}
+\pg{18b}\section{How much a partial tree saves}\label{place18b}
 We use a restricted tree on some of the leaves. Here we suppress \emph{all} unary vertices, including the original root if necessary. Branching vertices retain their $W$ values. Store one estimate within $\delta$ for each, from a representative pair. We need no bound on the accumulated error of a composed transition.
 
 \bx{Insertion saving}
@@ -841,14 +908,18 @@ pair comparisons, each costing two readings. For a lone leaf one comparison suff
 A smaller height inserts a new vertex immediately above the current subtree. An equal height excludes that child. A larger one calls for descent into that child, reusing the same comparison as the first one there. At a leaf this creates a cherry. If every child is excluded, attach at the current vertex. The comparison that first locates a new vertex gives its estimate.
 
 \bx{Counting comparisons}
+\leavevmode\phantomsection\label{nt:kj}%
 Let child $i$ have $k_i$ leaves and $j_i$ branching vertices. Each excluded child saves $k_i-1\ge j_i$ comparisons. An unvisited child saves $k_i\ge j_i+1$. If the insertion is above the current vertex it costs one comparison. If no descent is needed, or descent is into a leaf, these savings suffice.
 
+\leavevmode\phantomsection\label{nt:ja}%
 For descent into a nonleaf $i$, induction saves $(j_i-1)/2$ there. We need half the sum of all $j_a$, since $j=1+\sum_a j_a$. Any unvisited child covers the missing half. If $i$ is last, the earlier children have at least as many leaves as $i$. At least one is a nonleaf and its saving covers the missing half. This proves the bound.\proofend
 
-\pg{18c. A sample and a decision}\phantomsection\label{place18c}
+\pg{18c}\section{A sample and a decision}\label{place18c}
+\leavevmode\phantomsection\label{nt:rcount}%
 Let $r$ be the total number of branching vertices. For the upper bounds it suffices to treat $0<\theta\le1/6$. For larger $\theta$ use Theorem 12 with $N_g\ge1/\beta$. Its proof uses just $r-1$ interior edges and bounds the error by a constant times $\min(1,r\beta)$, sufficient in this range.
 
 \bx{The sample}
+\leavevmode\phantomsection\label{nt:sample}%
 Choose $s=\lfloor n/2\rfloor$ leaves uniformly without replacement. Use two readings on each of their $C_s=\binom s2$ pairs to recover their restricted tree by Theorem 13. A singleton has no branching vertex. Let $j$ be the number of branching vertices found. If
 \[
                     j\ge T=1+\frac{\theta C}{n-s},
@@ -856,6 +927,7 @@ Choose $s=\lfloor n/2\rfloor$ leaves uniformly without replacement. Use two read
 use Section 18b to insert all remaining leaves. The number of branching vertices never decreases, so this saves at least $(n-s)(j-1)\ge\theta C$ readings from $2C$. This branch has no error.
 
 \bx{How often is the sample too small?}
+\leavevmode\phantomsection\label{nt:X}%
 For each branching vertex fix a pair of leaves witnessing it. Choose these as consecutive leaves in a depth-first order at the boundary between the first two children. They are distinct pairs, with at most two uses of each leaf. Let $X$ count witnesses wholly in the sample. Then $X\le j$, and for $n\ge4$,
 \[
  \E X=r\,\frac{s(s-1)}{n(n-1)}\ge r/10,\qquad \Var X\le3r .
@@ -868,14 +940,16 @@ Disjoint pairs have nonpositive covariance by sampling without replacement. At m
 \bx{Completing the expected-budget proof}
 When $j<T$, with fresh probability $\theta C/(C-2C_s)\le2\theta$ run the entire one-reading grid design, discarding the initial readings. Otherwise finish all unmeasured pairs by the two-reading design. The two totals are $2C_s+C$ and $2C$, so their mean is $B$. The error is at most a constant times $\theta\,\PP(j<T)\min(1,r\beta)$. The last display proves the asserted expected-budget upper bound.
 
-\pg{18d. Two compatible probes}\phantomsection\label{place18d}
+\pg{18d}\section{Two compatible probes}\label{place18d}
 To meet the cap we will withhold second readings inside one random subset. For all other pairs it helps to use two measurements whose first reading also fits the symbolic design of Section 16.
 
 \bx{Use the same positive draw and a fixed negative increment}
+\leavevmode\phantomsection\label{nt:Yt}%
 Take $z$ from the grid of Section 16 with $N_g\ge1/\beta$ and $z_-=-m/4$. Target each of these two increments in turn by the same bisection. The endpoint slack is again at least $m/12$. Let $Y(t)$ be the measured centered pair reading at target $t$. The argument of Section 16 gives $|Y(t)-G_v(t)|\le82\eps$ for $t=z,z_-$. By (13)
 \[
  \frac{G_v(t)-2t}{t^2}=K_v-W_v G_v(t).
 \]
+\leavevmode\phantomsection\label{nt:Wv}%
 Fit this equation at both targets using $Y$ in place of $G_v$. The derivative estimate of Section 17 holds throughout $[-m/4,m/4]$, so the difference of measured values is at least $3m/8-164\eps$. Subtracting the fitted equations gives
 \[
  |\widehat W_v-W_v|
@@ -886,11 +960,13 @@ Fit this equation at both targets using $Y$ in place of $G_v$. The derivative es
 Here $W_v\le1/(4m^2)$ and $\eps/m\le1/24000$. Thus the two measurements supply both a height estimate and a common symbolic reading with their respective tolerances.
 
 \bx{Choosing the pairs}
+\leavevmode\phantomsection\label{nt:U}%
 Use the same initial sample and insertion decision as in Section 18c. Draw the grid point $z$ independently of the sample, and use the two compatible probes for the initial sample. Its recovered topology, hence the decision, is independent of $z$ because it is always correct. If $j<T$, independently choose a uniform subset $U$ of the remaining $n-s$ leaves of the least size $t$ with $\binom t2\ge\theta C$. This is possible since $\binom{n-s}2\ge C/6$. The integer $\theta C$ is at least one, so $\binom t2\le3\theta C$.
 
 Measure all remaining pairs with the same two probes except those internal to $U$. On those use the positive target only. This respects the cap. On every pair we have the common reading. On pairs meeting the complement of $U$ we also have a reliable height.
 
-\pg{18e. Recovering the missing comparisons}\phantomsection\label{place18e}
+\pg{18e}\section{Recovering the missing comparisons}\label{place18e}
+\leavevmode\phantomsection\label{nt:hidden}%
 Call a vertex hidden here if all its descendant leaves lie in $U$. It suffices to have
 \[
         |G_v(z)-G_w(z)|>6\eta,\qquad \eta=82\eps ,
@@ -898,8 +974,10 @@ Call a vertex hidden here if all its descendant leaves lie in $U$. It suffices t
 on edges to hidden branching children $w$ only. We show this by describing the recursion on a true clade $S$ with at least two leaves and root $v$.
 
 \bx{Clades meeting the complement of $U$}
+\leavevmode\phantomsection\label{nt:aS}%
 Fix $a\in S\setminus U$. The least estimated height among its pairs in $S$ is attained across children of $v$. Another leaf lies in the same child as $a$ exactly when its estimate against $a$ exceeds that minimum by more than $4\delta$. Carry out this test for each leaf outside $U$ in the clade. It gives every child containing at least one such leaf.
 
+\leavevmode\phantomsection\label{nt:Yij}%
 For the remaining children use as center $c$ the common reading of a pair giving the minimum for $a$. Thus $|c-G_v(z)|\le\eta$. On the remaining leaves join $i,j$ if $|Y_{ij}(z)-c|>2\eta$. Pairs in different children never join. In each nonsingleton remaining child, pairs across its own children all join by separation. These edges connect the entire child. Hence connected components give precisely the missing classes.
 
 \bx{Clades inside $U$}
@@ -912,8 +990,9 @@ For each fixed interior edge choose two fixed leaves below its child. Conditiona
 \]
 For this edge the probability of a collision is at most $126001\beta$ by Section 17. The draws of $z$ and $U$ are independent given the sample. The bounds apply to every admissible error sequence. A union bound gives overall error at most a constant times $\theta\beta r\,\PP(j<T)$, and of course at most one. Section 18c now gives the asserted cap bound. This completes Theorem 13a.\proofend
 
-\pg{18f. Setting the pair list in advance}\phantomsection\label{place18f}
+\pg{18f}\section{Setting the pair list in advance}\label{place18f}
 \bx{Corollary 13b. Nonadaptive costs with noise}
+\leavevmode\phantomsection\label{nt:nonad}%
 Under the hypotheses of Theorem 13a write $\mathcal R_E^0,\mathcal R_H^0$ for the risks with a nonadaptive design. Then
 \begin{align*}
  \mathcal R_E^0&\asymp \theta\min\{1,n\beta\},\\
@@ -922,6 +1001,7 @@ Under the hypotheses of Theorem 13a write $\mathcal R_E^0,\mathcal R_H^0$ for th
 The lower bounds require only that the multiset of pairs be fixed before observing any pair responses. The strengths could still be chosen adaptively.
 
 \bx{Lower bounds}
+\leavevmode\phantomsection\label{nt:Apairs}%
 Use the matching prior of Section 17a with $\lambda=1/(8n)$ and exact single-leaf data. For a fixed tape let $A$ count the pairs appearing at most once on the list. This list is independent of the matching. The probability that either endpoint of a fixed pair is covered by the matching is at most $2(n-1)\lambda\le1/4$, by the deletion estimate of Section 17b. The visible matching is a subset, so
 \[
                  \E(J\mid\text{tape})\ge3A/4 .
@@ -934,26 +1014,31 @@ Under the expected budget, use the one-reading grid design with probability $\th
 \bx{Size of the gain}
 For example, take $n$ large, $\beta=1/n$ and $\theta=n^{-1/2}$, rounding the number of omitted readings to the nearest integer. Both nonadaptive risks have order $n^{-1/2}$. Both adaptive risks have order $n^{-1}$.
 
-\pg{18g. Two batches suffice}\phantomsection\label{place18g}
+\pg{18g}\section{Two batches suffice}\label{place18g}
 \bx{Theorem 13c. A single decision between batches}
 The two adaptive upper bounds of Theorem 13a hold using only two batches of pair experiments. Within each batch the pair list and strengths are chosen before seeing its pair responses. As before, single-leaf measurements are free.
 
 \bx{First batch}
+\leavevmode\phantomsection\label{nt:AZ}%
 It suffices to treat $0<\theta\le1/6$. Include each leaf independently in $A$ with probability $1/8$, conditioning on $|A|\le n/4$. This conditioning event has probability at least $1/2$ by Markov's inequality. Put $Z=A^c$ and $D_0=\binom{|Z|}2\ge C/6$. Use the two compatible probes of Section 18d on every pair meeting $A$.
 
+\leavevmode\phantomsection\label{nt:xyb}%
 For $y,b\in Z$, seek $x\in A$ for which the estimated heights on $xy$ and $xb$ differ by more than $4\delta$. These heights come from a single path, so such a difference exactly detects distinct ancestors. When it occurs the smaller estimated height is an estimate for $yb$ within $\delta$, by the rooted triple on $x,y,b$. Mark $yb$ as inferred. The collection of inferred pairs is determined by $A$ and the true tree alone. The grid point is still independent of this collection.
 
 \bx{Second batch}
+\leavevmode\phantomsection\label{nt:E}%
 If at least $\theta C/2$ pairs are inferred, complete both probes on every other pair in $Z$. This meets the cap and gives reliable heights for all pairs. Let $E$ denote the event that fewer pairs are inferred.
 
 On $E$, for the expected budget, with probability $\theta C/D_0$ use only the positive target on all pairs inside $Z$. Otherwise use both. The conditional expected saving is $\theta C$ and the single-target option allows Lemma 11 on the entire tree. For the cap, choose $U$ uniformly within $Z$ as in Section 18d, with $\binom{|U|}2\ge\theta C$ and size minimal. Use only the positive target inside $U$ and both probes on every other remaining pair.
 
 In the expected case this gives error at most a constant times $\theta\PP(E)\min(1,r\beta)$, with $r$ the number of branch points. By Section 18e, for the cap the bound is a constant times $\theta\beta r\PP(E)$, capped at one. It remains to bound $r\PP(E)$.
 
-\pg{18h. Counting inferences from a random sample}\phantomsection\label{place18h}
+\pg{18h}\section{Counting inferences from a random sample}\label{place18h}
 \bx{Many witnesses with distinct endpoints}
+\leavevmode\phantomsection\label{nt:wit}%
 Order children by decreasing leaf count. At every branching vertex $v$ choose $x$ last in the first child and $y$ first in the second child in the induced depth-first order. A leaf $b$ outside the clade of $v$ or in its first child has the following property whenever it is distinct from $x$. The ancestors of $xy$ and $xb$ are different.
 
+\leavevmode\phantomsection\label{nt:ah}%
 If the clade has $a$ leaves and its first child has $h$, there are $n-a+h$ leaves in these two sets, including $x$. This number is at least $n/2$ with at most one exception. Indeed an exception has $a>n/2$ and $h<n/2$. All clades of size greater than $n/2$ lie on a single path, and no proper descendant of an exception has this size.
 
 Discard that exception if it exists. The remaining witness pairs are distinct edges of the path of consecutive leaves. Taking the larger parity class of left endpoints gives at least $(r-1)/2$ disjoint ordered pairs.
@@ -961,6 +1046,7 @@ Discard that exception if it exists. The remaining witness pairs are distinct ed
 \bx{How many are useful?}
 Call a selected witness useful if $x\in A$ and $y\in Z$. For any such witness at least $n/4$ leaves $b$ in the two sets lie in $Z$ since $|A|\le n/4$. Each forces an inference on $yb$. The distinct witnesses use distinct $y$, so each inferred pair is counted at most twice. If $L$ witnesses are useful there are at least $nL/8$ inferred pairs.
 
+\leavevmode\phantomsection\label{nt:mu}%
 Before conditioning, $L$ is a sum of independent indicators of mean $7/64$ each. Its mean $\mu$ is at least $7(r-1)/128$ and its variance is at most $\mu$. Thus for $r\ge2$,
 \[
  \PP(L<\mu/2\mid |A|\le n/4)\le 8/\mu .
@@ -969,32 +1055,36 @@ For $r\ge 256(1+n\theta)$, $n\mu/16\ge\theta C/2$. Therefore in this range $r\PP
 
 The algorithm looks for any distinguishing leaf $x$. Knowing the depth-first order or the witnesses is unnecessary. They serve only to count how many inferences can be made.
 
-\pg{19. Uniform estimates of the edge tables}\phantomsection\label{place19}
+\pg{19}\section{Uniform estimates of the edge tables}\label{place19}
 \bx{Theorem 14. No depth factor for individual entries}
 Under Theorem 13's assumptions, with all pairs measured, the rooted topology, root probability and oriented edge probabilities can be estimated with correct topology and entrywise error at most $83000\eps/m^3$. The same estimate holds if a topology procedure supplies just one correctly assigned pair of two readings per interior vertex.
 
+\leavevmode\phantomsection\label{nt:tau}%
 \emph{Proof.} Put $\tau=\eps/m^3\le1/24000$. At a leaf with $u=|b_i|$, use (8), clipping the mean to $[0,1]$. Its denominator gap before the factor two is at least $u/6$, and the measured gap is at least $u/12$. Since $|a_i/(a_i'-a_i)|\le3$ and the gap error is at most $2\eps$ with the common baseline,
 \[
  |\widehat p_i-p_i|\le48\eps/u,\qquad
  |\widehat b_i-b_i|\le52\eps .
 \]
+\leavevmode\phantomsection\label{nt:hatK}%
 For the interior vertex witnessed by pair $ij$, let $u,v$ again be the absolute leaf signals. Use the first point for $\widehat K=\widehat L_1+\widehat W\widehat d_1$. We have $|d_1|\le u+4v$ and $\widehat W\le1/(2uv)$. Therefore (18) gives
 \[
  |\widehat K-K|\le\frac{481\eps}{uv}
        +\frac{24000\eps(u+4v)}{uv^2}
  \le\frac{121000\eps}{m^2}\le30250\tau .
 \]
+\leavevmode\phantomsection\label{nt:Agap}%
 Put $A=\sqrt{K^2+4W}$. The exact and estimated values satisfy $A\ge4$ and $\widehat A\ge 2\sqrt3>3$. The norm inequality in two dimensions gives
 \[
  |\widehat A-A|
  \le |\widehat K-K|+\frac{2|\widehat W-W|}{\sqrt{\widehat W}+\sqrt W}
  \le50000\tau.
 \]
+\leavevmode\phantomsection\label{nt:hatc}%
 Use (9) for every interior vertex, including the root for this calculation. As $|K|\le A$, the mean error is at most $(30250+50000)\tau/6\le14000\tau$. At all vertices $|\widehat c/c-1|\le17000\tau$, using the leaf bound as well. At every parent $|c/\widehat c|=\widehat A/A\le1+50000\tau/4<1.6$.
 
 The slope in (10) has magnitude at most one. Its error is at most $2\cdot17000\cdot1.6\tau=54400\tau$. Since estimated means are in $[0,1]$, the two mean errors and this slope error sum to less than $83000\tau$ when $\eps>0$. Clipping each recovered table entry cannot increase error. At zero noise the reconstruction is exact.\proofend
 
-\pg{20. Three leaves force the cubic loss}\phantomsection\label{place20}
+\pg{20}\section{Three leaves force the cubic loss}\label{place20}
 \bx{Theorem 15. Two uniform lower bounds}
 Let $0<m\le1/16$, $0<\delta\le1/4$. Already on binary branching trees with three leaves the following conclusions hold for all allowed strengths and any number of pair experiments.
 \begin{itemize}
@@ -1002,6 +1092,7 @@ Let $0<m\le1/16$, $0<\delta\le1/4$. Already on binary branching trees with three
 \item Even with known topology, for $0<\eps\le256m^3$ the worst possible error for a specified oriented transition entry is at least $\eps/(4096m^3)$.
 \end{itemize}
 
+\leavevmode\phantomsection\label{nt:Wzero}%
 \emph{Proof.} Use the fair three-leaf family of Section 7 with $\gamma=4m$. At an arbitrary allowed strength $s$ the single increment has magnitude $|ms/(1+s/2)|\le2m$. Every $K$ is zero. For topology, compare two choices of cherry with $r=1-\delta$. All edge correlations obey (14). Any pair either agrees or changes between $W_0=4$ and $W_1=4/r^2$. We have
 \[
  0<W_1-W_0=\frac{4\delta(2-\delta)}{r^2}\le15\delta,\qquad
@@ -1013,13 +1104,14 @@ Subtracting the two expressions in (5) bounds their difference by
 \]
 Answer every query with the midpoint of the two predictions. All answers are admissible in both models, including for adaptively chosen strengths. This proves the first assertion.
 
+\leavevmode\phantomsection\label{nt:DeltaW}%
 Next keep the cherry fixed and change $r=1/2$ to $1/2+\alpha$ where $\alpha=\eps/(1024m^3)\le1/4$. The terminal correlations $\gamma/r$ adjust, so the single readings agree. All correlations are at most $3/4$. Here $W\le16$, $|\Delta W|\le64\alpha$ by differentiation and $|Wab|\le1/4$. The difference between any two matched readings is bounded by
 \[
  (4m)(4m^2)(64\alpha)(4/3)^2\le1821\alpha m^3<2\eps.
 \]
 The probability of one at the cherry vertex given a one at the root changes by $\alpha/2$. Midpoint answers force an error of at least $\alpha/4$ on one of the two models. The same argument works for worst-input expected absolute error by the triangle inequality.\proofend
 
-\pg{20a. Joint error can grow linearly}\phantomsection\label{place20a}
+\pg{20a}\section{Joint error can grow linearly}\label{place20a}
 \bx{Theorem 15a. Total variation for the oriented law}
 Let $n\ge3$, $0<m\le1/16$, $0<\delta\le1/4$ and $0<\eps\le\delta m^3/24000$. Put $\tau=\eps/m^3$. For arbitrary degrees the minimax total variation error for the joint law of all bits, in the positive-covariance orientation, has order
 \[
@@ -1030,6 +1122,7 @@ Use the clades to index the bits and assign distance one to different topologies
 \emph{Upper bound.} Use the estimates in Theorem 14. Couple roots and then children in order, using one common uniform variable for each vertex. Given no earlier disagreement, the current chance of disagreement is at most $83000\tau$. There are at most $2n-1$ vertices. A union bound, capped at one, proves the claim.
 
 \bx{A rare conditional event}
+\leavevmode\phantomsection\label{nt:qv}%
 Attach $r=\lfloor n/2\rfloor$ cherries directly to a fair root and use a single direct leaf if needed. All leaves are fair with signals $m$. For each cherry choose $W=12+t$, $K=4$, $0<t\le2$. Then
 \[
  c=(64+4t)^{-1/2},\quad p_v=\tfrac12-2c,\quad
@@ -1037,13 +1130,14 @@ Attach $r=\lfloor n/2\rfloor$ cherries directly to a fair root and use a single 
 \]
 All entries are strictly between zero and one. The terminal slope is $m/c$ and (10) gives entries $1/2-p_vm/c$ and $1/2+(1-p_v)m/c$. They lie strictly inside $(0,1)$ since $p_v\ge1/4$ and $m/c\le\sqrt{72}/16$. Root-to-cherry correlations are $2/\sqrt W$, the two terminal correlations are $2m\sqrt W$, and the direct one, if present, is $4m$. Each is below $3/4$.
 
+\leavevmode\phantomsection\label{nt:h20}%
 Choose $t=h$ in one model and $t=2h$ in the other, with $h=\min(\tau/32,1/r)$. Only within-cherry queries can differ. There $|a|,|b|\le2m$, so (5) bounds their difference by
 \[
  \frac{(4m+16m^2)4m^2 h}{(1-56m^2)^2}\le34m^3 h\le2\eps .
 \]
 Give the common midpoint answers in both models.
 
-\pg{20b. A test event for the lower bound}\phantomsection\label{place20b}
+\pg{20b}\section{A test event for the lower bound}\label{place20b}
 Consider the event that the root is zero and at least one cherry vertex is one. The difference in its probabilities is
 \[
  \frac12\left[(1-a(h))^r-(1-a(2h))^r\right].
@@ -1101,12 +1195,14 @@ The lower bound uses the hidden bits. It leaves open the loss for the joint dist
 \bx{Why the example works}
 A root value of zero is seen with probability $1/2$. Conditional on that value, each cherry has a small chance of producing a one. A change of order $h$ in this chance can be detected in a single joint event across many cherries. The response at the root in any one permitted experiment sees at most one affected pair.
 
-\pg{21. Inserting a leaf with a degree bound}\phantomsection\label{place21}
+\pg{21}\section{Inserting a leaf with a degree bound}\label{place21}
 \bx{Theorem 16. Adaptive reconstruction}
+\leavevmode\phantomsection\label{nt:D}%
 If at most $D$ children are allowed, $2\le D\le n$, there is a deterministic procedure using $O(D n\log_D n)$ pair experiments. It recovers the full law with exact readings and attains the topology and entry guarantees of Theorems 13 and 14 under their noise assumption.
 
 \emph{Proof.} Insert leaves one at a time. The current tree is the subtree spanned by the inserted leaves, rooted at their common ancestor with unary vertices suppressed. Store a pair across two children at each current interior vertex $v$, and hence an estimate of $W_v$ within $\delta$. Such a label continues to describe a true ancestor as more leaves are inserted. For noiseless readings compare by the actual order and equality, without requiring a supplied gap.
 
+\leavevmode\phantomsection\label{nt:newx}%
 The next leaf $x$ can attach at an existing interior vertex, by subdividing a current edge, or by creating a root above the present one. Make a tree of candidate positions. Use the interior vertices and one extra vertex for each edge, joined to its interior endpoints. Include an artificial stem position above the old root. For the one-leaf initial tree the stem alone suffices. With $k$ current leaves there are at most $3k$ positions.
 
 \begin{center}
@@ -1136,11 +1232,12 @@ The next leaf $x$ can attach at an existing interior vertex, by subdividing a cu
 
 At an interior vertex $v$, choose a witness leaf $i$ in a child branch. Compare $W_{ix}$ to $W_v$, using tolerance $4\delta$. A smaller value directs the search to the parent side. A larger value directs it to the chosen child side, including the edge leaving $v$. Equality excludes both of these sides. If every child gives equality, $x$ attaches directly at $v$. All comparisons are between ancestors of $i$, so (15) and (18) make them exact.
 
-\pg{22. Search cost and the distance lower bound}\phantomsection\label{place22}
+\pg{22}\section{Search cost and the distance lower bound}\label{place22}
 Search the connected subtree of possible positions by a centroid, a vertex whose removal leaves components of at most half the remaining size. A centroid exists by walking into any component larger than half until none remains.
 
 At the position for an edge separating parent $v$ from child $w$, first test a witness below $w$ at $v$. A result other than larger locates the attachment on the $v$ side. Otherwise, if $w$ is interior, test any child witness at $w$. A result other than smaller places the attachment on the $w$ side. In all other cases the edge is the position. Omit a test at a missing endpoint, including the upper endpoint of the stem. These tests remain valid using witnesses from the whole current tree, even when an endpoint has already been excluded.
 
+\leavevmode\phantomsection\label{nt:Np}%
 At an interior centroid test child sides in decreasing order of remaining size, with absent sides last. If the first result is smaller, go to the parent side. A move into the $j$th tested side from $N$ candidates leaves at most $N/\max(2,j)$ candidates. Thus each nonterminal step costs at most a constant times
 \[
  \frac{D}{\log D}\log\frac{N}{N'}
@@ -1148,19 +1245,39 @@ At an interior centroid test child sides in decreasing order of remaining size, 
 comparisons, where $N'$ is the new count. Indeed $j/\log(\max(2,j))=O(D/\log D)$ for $1\le j\le D$. Edge tests cost at most two. The logarithms telescope. One final scan costs at most $D$ comparisons. A new interior vertex takes one further pair with the new leaf and a leaf below the divided edge, also for the stem. Each comparison uses at most two pair experiments. Summing proves Theorem 16.\proofend
 
 \bx{Proposition 17. Matching order on complete trees}
+\leavevmode\phantomsection\label{nt:kdeep}%
 For $n=D^k$, $k\ge150$, even a randomized procedure correct almost surely on every input needs worst-input expected cost at least $Dn k/20$ for topology, with exact readings and free singles.
 
 \emph{Proof.} Use fair bits with correlation $1/2$ on the complete $D$-ary tree of depth $k$. A single reading is independent of the labelling. The common ancestor depth is $k$ minus half the leaf distance, and (5) therefore simulates any pair query with one distance reading.
 
-In \cite[Lemma 1.4]{BG} each depth-$k$ vertex also carries one pendant leaf and internal labels are known. Subtract two from distances between distinct pendant leaves to get our distances. Once topology is recovered, assign its child clusters to the known children at each branch by testing one pendant representative per cluster against those children. The closest child is the correct one. This costs at most $D^2(n-1)/(D-1)\le2Dn$ queries total. The cited lower bound $Dnk/11$ leaves at least $Dnk/20$ queries for our procedure. The hard family is finite, so pointwise almost sure correctness permits removing a single null set of tapes.\proofend
+Keep the positions of all vertices fixed and vary only the assignment of the $n$ leaf names to the $n$ leaf positions. Apart from one further edge below each leaf, this is the family of Bastide and Groenland \cite[Section 4.3]{BG}, whose Lemma 1.4 states a lower bound of the same order.
 
-\pg{23. All degrees and all sample sizes}\phantomsection\label{place23}
+The hard family is finite, so almost every random tape is correct on every labelling. Fix such a tape. Once the topology is recovered, assign its child clusters to the known children at each branch by testing one representative per cluster against those children. This takes at most $D^2(n-1)/(D-1)\le2Dn$ further queries, after which the position of every leaf is known.
+
+\leavevmode\phantomsection\label{nt:address}%
+The address of a vertex is its path from the root, written one digit per level with $D$ possible values for each digit. Every query compares two addresses, those of two leaves or those of a leaf and a known vertex, digit by digit up to the first disagreement. Regard each digit comparison as a separate test. \leavevmode\phantomsection\label{nt:opentest}%
+Call a test open if, for each of its two answers, some assignment of addresses to the leaf names, distinct or not, agrees with that answer and with all earlier ones. The answers to the other tests are forced. Record 1 for equality and 0 for disagreement at each open test. \leavevmode\phantomsection\label{nt:word}%
+The resulting word determines the whole run. Hence no word is a proper beginning of another, and different labellings give different words.
+
+A word has at most $nk$ ones. Indeed, at one of the $k$ digit positions consider the digits of the $n$ leaves together with the $D$ possible values, grouped by the equalities found so far. An open test answered by equality joins two groups, and two groups containing different values are never joined. This happens at most $n$ times at each position. A query adds at most one zero.
+
+Give each word the product of a factor $8/(5D)$ for each one and a factor $1-8/(5D)$ for each zero. This is the probability that a sequence of independent biased bits begins with that word, so the weights of all words sum to at most one. If a labelling needs at most $Dnk/10$ queries, including those that match children, then its word has weight at least $(8/(5D))^{nk}(1-8/(5D))^{Dnk/10}$. The number of such labellings is at most the reciprocal of this quantity. There are $n!\ge(n/e)^n=D^{nk}e^{-n}$ labellings in all. The proportion needing at most $Dnk/10$ queries is therefore at most
+\[
+ e^{n}\Bigl(\frac85\Bigr)^{-nk}\Bigl(1-\frac8{5D}\Bigr)^{-Dnk/10}
+ \le\exp\Bigl(n-nk\Bigl(\ln\frac85-\frac{\ln5}{5}\Bigr)\Bigr)\le e^{-20n}.
+\]
+The first inequality holds because $-D\ln(1-8/(5D))$ decreases with $D$ and equals $2\ln5$ at $D=2$. The second uses $\ln(8/5)-(\ln5)/5>1/7$ and $k\ge150$.
+
+For every other labelling the topology procedure itself makes more than $Dnk/10-2Dn$ queries. Its average cost over uniform labellings is therefore at least $(1-e^{-20n})(Dnk/10-2Dn)\ge Dnk/20$. Averaging over the random tape gives the same bound for a randomized procedure, and hence for its worst input.\proofend
+
+\pg{23}\section{All degrees and all sample sizes}\label{place23}
 \bx{Corollary 18. The order is sharp throughout}
 For every $n\ge3$ and $2\le D\le n$, the least worst-input expected number of pair readings for almost sure topology recovery, allowing arbitrary randomized adaptive strategies, lies between
 \[
  \frac{1}{3000}\,Dn\log_D n \quad\text{and}\quad A\,Dn\log_D n
  \tag{19}
 \]
+\leavevmode\phantomsection\label{nt:absA}%
 for an absolute constant $A$. The same statement holds for the full law.
 
 \emph{Proof.} We may work on a finite family with exact answers. Use disjoint blocks of leaves. Graft the roots of their trees onto a fixed binary tree connecting the blocks, with all remaining leaves attached as additional leaves of this connecting tree. A single block with no remaining leaves needs no connecting tree. Use fair bits and increasing symmetric channels. Every block has fixed individual path correlations across its possible internal alternatives. Hence all cross-block readings are fixed. A reading within a block can be simulated at its root and then propagated to the global root by the known affine conditional mean. Indeed, the centered reading is multiplied by the correlation down the fixed path to the block.
@@ -1171,7 +1288,7 @@ For $\log_D n<150$ and $D\ge3$, use $\lfloor n/D\rfloor$ stars of size $D$. On t
 
 Finally, for $D=2$ and $\log_2 n<150$, use $\lfloor n/3\rfloor$ binary triples from Section 7. Choose any fixed cherry in each block. Missing all within-block pairs in one block would permit an undetected change of cherry. This costs at least $\lfloor n/3\rfloor\ge n/5$. The upper bound in every case follows from Theorem 16.\proofend
 
-\pg{24. Numerical checks and what they test}\phantomsection\label{place24}
+\pg{24}\section{Numerical checks and what they test}\label{place24}
 The companion programs use the Python standard library. The small exact examples serve as checks on the formulas and the implementation. They cannot prove uniformity over parameters or almost sure statements about real draws.
 
 \bx{Identification and ambiguity}
@@ -1187,7 +1304,8 @@ The companion programs use the Python standard library. The small exact examples
 \bx{Conditioning}
 \texttt{stability\_checks.py} compares 3,528 pairs of predictions and all $2^7$ sign choices for the measurement errors in each of 24 local examples. These include positive and negative leaf orientations. The next page compares the predicted scale with these finite computations. Fractions are used even at very small signals. Only the illustrative final square root in the transition estimate is rounded down to 80 decimal places, with the enclosing rational interval checked explicitly.
 
-\pg{25. A controlled comparison at small signals}\phantomsection\label{place25}
+\pg{25}\section{A controlled comparison at small signals}\label{place25}
+\leavevmode\phantomsection\label{nt:B25}%
 In the examples of Theorem 15 let $B$ be the largest difference in a pair reading on a fixed grid of seven strengths in each coordinate, over all three unordered leaf pairs. The topology column compares different cherries. The entry column compares the same cherry at two correlations $1/2$ and $1/2+\alpha$, with $\alpha=\delta/(24000\cdot1024)$. In the latter test $\delta$ sets a numerical step.
 
 \begin{center}
@@ -1236,11 +1354,11 @@ $\tfrac{1}{4096}$ & $\tfrac{1}{100}$ & 129.87 & 1023.38 \\
 \cpl{289}{56}{$\delta=1/100$}
 \end{picture}
 \end{center}
-\captext{Figure 12. The topology ratios for $m=2^{-j}$. Lines join only the four sampled values. Ratios stay away from zero while the unscaled difference becomes small.}
+\captext{Figure 12. \phantomsection\label{nt:j25}The topology ratios for $m=2^{-j}$. Lines join only the four sampled values. Ratios stay away from zero while the unscaled difference becomes small.}
 
 The largest observed $|\widehat W-W|m^3/\eps$ over the 3,072 error corners was below $28.11$. For the selected transition entry the analogous maximum was below $2.03$. The proven constants are conservative. These local checks are too small to estimate the true worst-case constants.
 
-\pg{26. Further checks and their limitations}\phantomsection\label{place26}
+\pg{26}\section{Further checks and their limitations}\label{place26}
 \bx{Exact costs at small sizes}
 \texttt{adaptive\_checks.py} enumerates rooted trees with labelled leaves and arbitrary branching without unary vertices. For three and four leaves it uses the conditional likelihood oracle (1), allowing either sign at each edge. For five and six leaves it uses an abstract incidence calculation. In the latter test all vertices of a given depth are assigned the same line. The initial four labels are permuted, and any later search through a star is averaged analytically. The reported maximum also includes the worst position in that search.
 \begin{center}
@@ -1264,7 +1382,7 @@ Every recovered label is compared to the generating tree. An additional 162 like
 \bx{Error bounds}
 \texttt{minimax\_checks.py} enumerates 3,624 assignments on three through six leaves, using a discrete law and a query sequence that depends on earlier answers. It checks all 824 completion weights within 257 groups. This tests the grouping argument separately from the continuous hiding probability. A second calculation with 85-digit decimal arithmetic compares 750 pairs of direct predictions in the lower-bound construction of Theorem 15a for the joint law of all bits, and supplies Figure 10.
 
-\pg{26a. Intermediate budgets in a small tree}\phantomsection\label{place26a}
+\pg{26a}\section{Intermediate budgets in a small tree}\label{place26a}
 Take $n=12$, $C=66$ and a hard cap of $125=2C-7$ readings. Suppose our first sample is $1,3,8,9,10,11$. Its restricted tree is a star, so $j=1<T=1+7/6$. The least $t$ with $\binom t2\ge7$ is five. One possible choice is $U=\{2,4,5,6,7\}$. Withholding the second readings inside $U$ saves ten readings, leaving a total cost of $122$.
 
 \begin{center}
@@ -1304,6 +1422,7 @@ Take $n=12$, $C=66$ and a hard cap of $125=2C-7$ readings. Suppose our first sam
 \end{center}
 \captext{Figure 13. Open circles are the leaves in $U$ and the internal vertices hidden in $U$. Only the edges $oB$ and $BD$ require separation of symbolic labels.}
 
+\leavevmode\phantomsection\label{nt:figverts}%
 Pair heights against leaf 1 find child $A$ even if its symbolic label equals the root label. After processing the children meeting the complement of $U$, the remaining leaves at the root are $4,5,6,7$. Center at the reading on $1,3$. The edges $45,46$ connect $4,5,6$ while $7$ is isolated. Lemma 11 then resolves $B$. The labels of $D$ and $o$ may coincide.
 
 \bx{Counting and testing the decisions}
@@ -1311,7 +1430,8 @@ Pair heights against leaf 1 find child $A$ even if its symbolic label equals the
 
 For each shape a recursion counts samples by size and number of surviving branch points. Direct enumeration checks the half samples through eight leaves. On trees through seven leaves, 13,970 choices of a proper subset $U$ test Section 18e with a constant label at all nonhidden vertices and alternating labels below them. A further 93,700 integer budgets test the subset size bounds through $n=150$. These are tests of the combinatorial decisions after height and symbolic errors have been bounded.
 
-\pg{26b. One batch or two}\phantomsection\label{place26b}
+\pg{26b}\section{One batch or two}\label{place26b}
+\leavevmode\phantomsection\label{nt:i14}%
 Put $n=2^{20}$, $\beta=2^{-16}$ and $\theta=2^{-i}$, for integers $0\le i\le12$. The budget $(2-\theta)C$ is an integer in every case. The displayed scales are the expressions on the right of the order estimates. Constants hidden in $\asymp$ are omitted.
 \begin{center}
 \small
@@ -1396,7 +1516,7 @@ Put $n=2^{20}$, $\beta=2^{-16}$ and $\theta=2^{-i}$, for integers $0\le i\le12$.
 \markdot{423}{24.04}
 \end{picture}
 
-\ra{Open circles, one batch}\qquad\bl{Filled dots, two batches}
+Open circles, one batch\qquad Filled dots, two batches
 \end{center}
 \captext{Figure 14. Horizontal axis $i$, vertical axis on a logarithmic scale. The curves represent theoretical orders of risk. No probabilities were fitted to observations. Filled dots inside open circles show equal rates.}
 
@@ -1427,64 +1547,38 @@ The sign in Section 14b requires distinguishing the nesting of intervals. A smal
 \bx{Scope}
 The proofs use strictly positive transitions and nonzero slopes. A zero slope can isolate a whole subtree from the root. Unary hidden chains allow different factorizations of a single effective transition. Both degeneracies require different identifiability targets.
 
-\newpage\pdfbookmark[1]{Notation}{notation}\section*{Notation}
-\newcommand{\wherein}[1]{\hyperref[place#1]{\S#1, p.~\pageref*{place#1}}}
+\newpage\pdfbookmark[1]{References}{references}
 \begingroup\small
-\renewcommand{\arraystretch}{1.38}
-\begin{tabular}{@{}p{.19\linewidth}p{.606\linewidth}r@{}}
-\toprule
-Symbol & Meaning & Definition\\
-\midrule
-$o,R,p$ & Root, its bit and its probability of one & \wherein{1}\\
-$n,X_i,e_i$ & Number of leaves, leaf bit and coordinate vector & \wherein{1}\\
-$q_w(t)$ & Probability of one at $w$ given parent value $t$ & \wherein{1}\\
-$F(s)$ & Root probability with evidence $\prod_i(1+s_i X_i)$ & \wherein{1}\\
-$C$ & Number $\binom n2$ of unordered leaf pairs & \wherein{2}\\
-$p_v,\sigma_v^2$ & Marginal probability and variance at $v$ & \wherein{3}\\
-$c_v$ & Covariance of the bit at $v$ with the root & \wherein{3}\\
-$b_i$ & Covariance of leaf $i$ with the root & \wherein{4}\\
-$\ell_v,u_v$ & Conditional root means centered at $p$ & \wherein{3}\\
-$\anc(i,j)$ & Last common ancestor of $i,j$ & \wherein{4}\\
-$W_v,K_v$ & Negative slope and intercept of a line & \wherein{4}\\
-$a,b,d,L$ & Single increments, joint increment, ordinate in (5) & \wherein{4}\\
-$F_{iij},C_{ij}$ & Third partial derivative at zero and leaf covariance & \wherein{7}\\
-$J$ & Search position in a uniform order of the star leaves & \wherein{12}\\
-$z,G_v(z)$ & Common increment and resulting pair response & \wherein{13}\\
-$A,B,T_A$ & Ancestor lines and the rule combining two increments & \wherein{14a}\\
-$H(t),N,D$ & Triple response and its two fitted coefficients & \wherein{14a}\\
-$g_v,\eta$ & Symbolic label and allowed measurement error & \wherein{15}\\
-$m,\delta,\rho_e$ & Signal floor, correlation gap and edge correlation & \wherein{16}\\
-$\eps,N_g$ & Oracle error bound and grid size & \wherein{16}\\
-$M,\lambda$ & A matching and its weight per edge in the lower bound & \wherein{17a}\\
-$V,H,J$ & Visible matching, hidden completion and count of pairs with at most one reading on unused vertices & \wherein{17b}\\
-$B,\theta,\beta$ & Pair budget, fractional deficit from $2C$ in units of $C$, error scale $\eps/(\delta m^3)$ & \wherein{18a}\\
-$\tau$ & Rescaled measurement error $\eps/m^3$ & \wherein{19}\\
-$D$ & Maximum number of children in the tree & \wherein{21}\\
-\bottomrule
-\end{tabular}
-\endgroup
-
-\bx{Conventions}
-State labels on observed leaves stay fixed. Hidden bits are oriented to have positive covariance with $R$. A smaller value of $W$ identifies a shallower ancestor when comparing two vertices on the same path. Parameters used locally for unrelated calculations are defined again at the point of use.
-
-
-\pg{References and reproducibility}
-\begingroup\small
-\renewcommand{\refname}{}
-\vspace{-2em}
 \begin{thebibliography}{99}
 \bibitem{ASSU}
 A.~V. Aho, Y.~Sagiv, T.~G. Szymanski and J.~D. Ullman.
 \href{https://doi.org/10.1137/0210030}{Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions}.
 \emph{SIAM Journal on Computing} \textbf{10} (1981), 405--421.
+\bibitem{AACR}
+D.~Angluin, J.~Aspnes, J.~Chen and L.~Reyzin.
+\href{https://doi.org/10.1007/s10994-008-5048-8}{Learning large-alphabet and analog circuits with value injection queries}.
+\emph{Machine Learning} \textbf{72} (2008), 113--138.
 \bibitem{BG}
 P.~Bastide and C.~Groenland.
-\href{https://arxiv.org/abs/2306.05979v4}{Optimal distance query reconstruction for graphs without long induced cycles}.
-arXiv:2306.05979v4 (2024), especially Lemma 1.4, Section 4.3 and Theorem 4.11. We use the statement and pendant convention of this version.
+\href{https://doi.org/10.1002/rsa.70017}{Tight distance query reconstruction for trees and graphs without long induced cycles}.
+Random Structures \& Algorithms \textbf{66} (2025), no.~4, e70017.
+\href{https://arxiv.org/abs/2306.05979v4}{arXiv:2306.05979v4}. See Lemma 1.4 and Section 4.3.
 \bibitem{BD}
 S.~B\"ocker and A.~W.~M. Dress.
 \href{https://doi.org/10.1006/aima.1998.1743}{Recovering symbolically dated, rooted trees from symbolic ultrametrics}.
 \emph{Advances in Mathematics} \textbf{138} (1998), 105--125.
+\bibitem{BHH}
+N.~H. Bshouty, T.~R. Hancock and L.~Hellerstein.
+\href{https://doi.org/10.1137/S009753979223664X}{Learning arithmetic read-once formulas}.
+\emph{SIAM Journal on Computing} \textbf{24} (1995), 706--735.
+\bibitem{CD}
+H.~Chan and A.~Darwiche.
+\href{https://doi.org/10.1016/j.artint.2004.09.005}{On the revision of probabilistic beliefs using uncertain evidence}.
+\emph{Artificial Intelligence} \textbf{163} (2005), 67--90.
+\bibitem{Chang}
+J.~T. Chang.
+\href{https://doi.org/10.1016/S0025-5564(96)00075-2}{Full reconstruction of Markov models on evolutionary trees: identifiability and consistency}.
+\emph{Mathematical Biosciences} \textbf{137} (1996), 51--73.
 \bibitem{CTAW}
 M.~J. Choi, V.~Y.~F. Tan, A.~Anandkumar and A.~S. Willsky.
 \href{https://www.jmlr.org/papers/v12/choi11b.html}{Learning latent tree graphical models}.
@@ -1501,20 +1595,90 @@ arXiv:2605.15996 (2026).
 L.~Devroye, G.~Lugosi and P.~Zwiernik.
 \href{https://doi.org/10.1093/imaiai/iaag016}{Property testing in Gaussian graphical models: trees and small separation numbers}.
 \emph{Information and Inference} \textbf{15} (2026), iaag016.
+\bibitem{EKPS}
+W.~Evans, C.~Kenyon, Y.~Peres and L.~J. Schulman.
+\href{https://doi.org/10.1214/aoap/1019487349}{Broadcasting on trees and the Ising model}.
+\emph{The Annals of Applied Probability} \textbf{10} (2000), 410--433.
+\bibitem{GAGHU}
+J.~Gardiner, L.~L.~H. Andrew, J.~Gan, J.~Honorio and S.~W. Umboh.
+\href{https://arxiv.org/abs/2412.03138}{Optimal bounds on a tree inference algorithm}.
+arXiv:2412.03138 (2024).
+\bibitem{Hein}
+J.~J. Hein.
+\href{https://doi.org/10.1007/BF02459968}{An optimal algorithm to reconstruct trees from additive distance data}.
+\emph{Bulletin of Mathematical Biology} \textbf{51} (1989), 597--603.
 \bibitem{KLW}
 S.~K. Kannan, E.~L. Lawler and T.~J. Warnow.
 \href{https://doi.org/10.1006/jagm.1996.0035}{Determining the evolutionary tree using experiments}.
 \emph{Journal of Algorithms} \textbf{21} (1996), 26--50.
+\bibitem{KZZ}
+V.~King, L.~Zhang and Y.~Zhou.
+On the complexity of distance-based evolutionary tree reconstruction.
+In \emph{Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2003)}, 2003, 444--453.
 \bibitem{DLZ}
 L.~Devroye, G.~Lugosi and P.~Zwiernik.
 \href{https://arxiv.org/abs/2408.15624}{Learning latent tree models with small query complexity}.
 arXiv:2408.15624.
+\bibitem{MR}
+E.~Mossel and S.~Roch.
+\href{https://doi.org/10.1214/105051606000000024}{Learning nonsingular phylogenies and hidden Markov models}.
+\emph{The Annals of Applied Probability} \textbf{16} (2006), 583--614.
+\bibitem{Pearl88}
+J.~Pearl.
+\href{https://doi.org/10.1016/C2009-0-27609-4}{\emph{Probabilistic reasoning in intelligent systems}}.
+Morgan Kaufmann, 1988.
+\bibitem{PT}
+J.~Pearl and M.~Tarsi.
+\href{https://doi.org/10.1016/0885-064X(86)90023-3}{Structuring causal trees}.
+\emph{Journal of Complexity} \textbf{2} (1986), 60--77.
+\bibitem{TR}
+P.~Tadepalli and S.~J. Russell.
+\href{https://doi.org/10.1609/aaai.v35i11.17175}{PAC learning of causal trees with latent variables}.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence} \textbf{35} (2021), 9774--9781.
 \bibitem{ZS}
 P.~Zwiernik and J.~Q. Smith.
 \href{https://doi.org/10.3150/10-BEJ338}{Tree cumulants and the geometry of binary tree models}.
 \emph{Bernoulli} \textbf{18} (2012), 290--321.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MB} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \href{https://doi.org/10.5281/zenodo.24156239}{Zenodo, record 24156239}. \href{https://github.com/yspennstate/math-brain-shared-auditable-memory}{Source files}.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}.
 \end{thebibliography}
 \endgroup
+
+\section*{Acknowledgments}
+This work used Math Brain~\cite{MB,MathBrainRepo} within the Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research
+Council (ERC) under the European Union's Horizon Europe research and
+innovation program (grant agreement No.~101041711). It was also supported
+by the Simons Foundation as part of the Collaboration on the Mathematical
+and Scientific Foundations of Deep Learning, by Convex
+Nexus Capital, by the Israel Science Foundation (grant number 2258/19
+and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership.
+Computational resources were provided in part by Google Cloud through
+its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In December 2026, OpenAI Codex using GPT-6 developed the arguments,
+wrote this manuscript and ran the mathematical and computational checks
+as part of the author's Math Brain project. The arguments rest on the
+results of the authors cited, in particular the reconstruction of trees
+from experiments by Kannan, Lawler and Warnow \cite{KLW} and the family of
+trees that Bastide and Groenland use for distance queries \cite{BG}.
+Anthropic Claude checked the paper against the literature before release
+and supplied the counting argument of Section 22.
+The checks do not constitute peer review or formal verification.
+The author is responsible for the claims and the decision to distribute
+the preprint.
+
+\section*{Code and data availability}
+The \LaTeX{} source of this paper, the check scripts and their archived summaries are in the
+\href{https://github.com/yspennstate/markov-tree-root-response}{paper repository}.
+\newpage
 \bx{Running the checks}
 Run \texttt{python -I -B verify.py} with Python 3.11 or later to compare all ten summaries with the archived JSON files. To run individual checks use
 \begin{verbatim}
@@ -1532,38 +1696,146 @@ python -I -B batch_checks.py
 
 The scripts need only the Python standard library. Exact examples use rational arithmetic. Summary ratios and the joint-law plot use numerical approximations.
 
-\pg{Affiliation and declarations}
-\bx{Affiliation}
-Einstein Institute of Mathematics and the Rachel and Selim Benin School
-of Computer Science and Engineering, The Hebrew University of Jerusalem,
-Jerusalem, Israel. The research is in partnership with Axia through the
-BRAG Research Partnership.
+The public pages of \href{https://github.com/yspennstate/math-brain-public}{Math Brain} and the \href{https://github.com/yspennstate/brain-framework-public}{Brain framework} describe the methods used to organize the research. They hold no code.
+The Math Brain research atlas is online at \url{https://yspennstate.github.io/math-brain/}.
 
-\section*{Funding}
-The research presented in this paper was supported by the European Research
-Council (ERC) under the European Union's Horizon Europe research and
-innovation program (grant agreement No.~101041711). It was also supported
-by the Simons Foundation as part of the Collaboration on the Mathematical
-and Scientific Foundations of Deep Learning, by Convex
-Nexus Capital, by the Israel Science Foundation (grant number 2258/19
-and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership.
-Computational resources were provided in part by Google Cloud through
-its education credits program (credit 530550103).
+\newpage\pdfbookmark[1]{Table of notation}{notation}\section*{Table of notation}
+\bx{Conventions}
+State labels on observed leaves stay fixed. Hidden bits are oriented to have positive covariance with $R$. A smaller value of $W$ identifies a shallower ancestor when comparing two vertices on the same path. Parameters used locally for unrelated calculations are defined again at the point of use.
 
-\section*{Declaration of competing interest}
-The author holds equity in Heights Labs and in Convex Nexus Capital and has
-a management role at Convex Nexus Capital. Convex Nexus Capital is included
-in the funding declaration above.
+The section numbers link to the relevant sections. The entries of the last column link to the passages, equations or statements that introduce the notation. Different uses of the same letter are listed separately.
 
-\section*{Declaration of generative AI and AI-assisted technologies}
-In December 2026, OpenAI Codex using GPT-6 developed the arguments,
-wrote this manuscript and ran the mathematical and computational checks
-as part of the author's Math Brain project. The arguments rest on the
-results of the authors cited, in particular the reconstruction of trees
-from experiments by Kannan, Lawler and Warnow \cite{KLW} and the distance
-query lower bound of Bastide and Groenland \cite{BG}. Anthropic Claude
-read the paper against the literature and the paper rules before release.
-The checks do not constitute peer review or formal verification.
-The author is responsible for the claims and the decision to distribute
-the preprint.
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.19\linewidth}>{\raggedright\arraybackslash}p{.55\linewidth}ll@{}}
+\toprule
+Symbol & Meaning & Section & Defined\\
+\midrule
+\endhead
+$o,R,p$ & Root, its bit and its probability of one & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:root]{p.~\pageref*{nt:root}}} \\
+$n$ & Number of leaves & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:root]{p.~\pageref*{nt:root}}} \\
+$v,w,X_v$ & Vertices of the tree and the bit attached to a vertex & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:root]{p.~\pageref*{nt:root}}} \\
+$\PP,X_w,q_w(t)$ & Probability; bit at a child $w$; its probability of one given parent value $t$ & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:q]{p.~\pageref*{nt:q}}} \\
+$s_i,X_i,\E$ & Strength at leaf $i$, leaf bit and expectation & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:F]{p.~\pageref*{nt:F}}} \\
+$F(s)$ & Root probability returned by the oracle at strength vector $s$ & \mbox{\hyperref[place1]{\S\ref*{place1}}} & \mbox{\hyperref[nt:query]{p.~\pageref*{nt:query}}} \\
+$C$ & Number $\binom n2$ of unordered leaf pairs & \mbox{\hyperref[place2]{\S\ref*{place2}}} & \mbox{\hyperref[nt:C]{p.~\pageref*{nt:C}}} \\
+$p_v,\sigma_v^2$ & Marginal probability and variance at $v$ & \mbox{\hyperref[place3]{\S\ref*{place3}}} & \mbox{\hyperref[nt:pv]{p.~\pageref*{nt:pv}}} \\
+$c_v,c_w,c_o,\Cov$ & Covariance with the root of the bit at $v$, $w$ or $o$; covariance & \mbox{\hyperref[place3]{\S\ref*{place3}}} & \mbox{\hyperref[nt:pv]{p.~\pageref*{nt:pv}}} \\
+$\ell_v,u_v$ & Conditional root means centered at $p$ & \mbox{\hyperref[place3]{\S\ref*{place3}}} & \mbox{\hyperref[nt:lu]{p.~\pageref*{nt:lu}}} \\
+positive-covariance orientation & Labelling of the hidden states that makes every $c_v$ positive & \mbox{\hyperref[place3]{\S\ref*{place3}}} & \mbox{\hyperref[nt:orient]{p.~\pageref*{nt:orient}}} \\
+$\anc(i,j)$ & Last common ancestor of $i,j$ & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:anc]{p.~\pageref*{nt:anc}}} \\
+$b_i,c_i$ & Covariance of leaf $i$ with the root & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:anc]{p.~\pageref*{nt:anc}}} \\
+$W_v,K_v,W$ & Negative slope and intercept of the line at a vertex & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:WK]{p.~\pageref*{nt:WK}}} \\
+$a,b,d$ & Single increments and joint increment & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:abd]{p.~\pageref*{nt:abd}}} \\
+$e_i,e_j$ & Coordinate vectors of leaves $i$ and $j$ & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:abd]{p.~\pageref*{nt:abd}}} \\
+$L$ & Ordinate in (5) & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:L]{p.~\pageref*{nt:L}}} \\
+$x_i,x_j$ & Normalized strength $s/(1+p_i s)$ of a tilt at a leaf & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:tilt]{p.~\pageref*{nt:tilt}}} \\
+$p_i,p_j,b_j,X_j,Y$ & Marginal, covariance and bit at a leaf, and the centered bit $X_v-p_v$ & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:tilt]{p.~\pageref*{nt:tilt}}} \\
+$W_o,K_o$ & Parameters of the line at the root & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:rootline]{p.~\pageref*{nt:rootline}}} \\
+$s,t$ & Strengths of the two tilted leaves in one experiment & \mbox{\hyperref[place4]{\S\ref*{place4}}} & \mbox{\hyperref[nt:abd]{p.~\pageref*{nt:abd}}} \\
+$p_j',b_j',\Var,\Var'$ & Marginal and covariance at $j$, and variance, before and after a tilt & \mbox{\hyperref[place5]{\S\ref*{place5}}} & \mbox{\hyperref[nt:tilted]{p.~\pageref*{nt:tilted}}} \\
+$g_0,g_1$ & Conditional mean likelihoods at $v$ & \mbox{\hyperref[place5]{\S\ref*{place5}}} & \mbox{\hyperref[nt:gk]{p.~\pageref*{nt:gk}}} \\
+$d_1,d_2,L_1,L_2,K$ & Two increments and two ordinates on one line, with its slope and intercept & \mbox{\hyperref[place5]{\S\ref*{place5}}} & \mbox{\hyperref[nt:figthree]{p.~\pageref*{nt:figthree}}} \\
+$a_i,a_i'$ & Centered single-leaf readings at strengths one and two & \mbox{\hyperref[place5]{\S\ref*{place5}}} & \mbox{\hyperref[nt:calib]{p.~\pageref*{nt:calib}}} \\
+$W_{ij},K_{ij},S$ & Recovered pair coefficients and the leaf set of a true vertex & \mbox{\hyperref[place6]{\S\ref*{place6}}} & \mbox{\hyperref[nt:S]{p.~\pageref*{nt:S}}} \\
+$s_i^0,t_i$ & Background strength and added strength at leaf $i$ & \mbox{\hyperref[place6]{\S\ref*{place6}}} & \mbox{\hyperref[nt:background]{p.~\pageref*{nt:background}}} \\
+$C_{ij}$ & Leaf covariance & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:Cij]{p.~\pageref*{nt:Cij}}} \\
+$F_i,F_{ii},F_{ij},F_{iij}$ & Partial derivatives of $F$ at zero & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:Fiij]{p.~\pageref*{nt:Fiij}}} \\
+$O$ & Remainder of the stated order & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:expand]{p.~\pageref*{nt:expand}}} \\
+$\gamma,r$ & Path correlation from the root to each leaf, and the correlation of the edge to the cherry & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:gamma]{p.~\pageref*{nt:gamma}}} \\
+$\theta$ & Correlation of a fair edge & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:gamma]{p.~\pageref*{nt:gamma}}} \\
+cherry & Vertex with two leaf children, or that pair of leaves & \mbox{\hyperref[place7]{\S\ref*{place7}}} & \mbox{\hyperref[nt:gamma]{p.~\pageref*{nt:gamma}}} \\
+$u,W_u,K_u,h$ & Inserted vertex, its line parameters and its height shift & \mbox{\hyperref[place8]{\S\ref*{place8}}} & \mbox{\hyperref[nt:refine]{p.~\pageref*{nt:refine}}} \\
+$x,y$ & Leaves of a pair queried at most once & \mbox{\hyperref[place9]{\S\ref*{place9}}} & \mbox{\hyperref[nt:deficient]{p.~\pageref*{nt:deficient}}} \\
+$W_{ix},W_{iy},i,j,k$ & Parameters at the common ancestors in a triple of leaves & \mbox{\hyperref[place10]{\S\ref*{place10}}} & \mbox{\hyperref[nt:triple]{p.~\pageref*{nt:triple}}} \\
+clade & Set of leaves below a vertex & \mbox{\hyperref[place10]{\S\ref*{place10}}} & \mbox{\hyperref[nt:triple]{p.~\pageref*{nt:triple}}} \\
+$J$ & Search position in a uniform order of the star leaves & \mbox{\hyperref[place12]{\S\ref*{place12}}} & \mbox{\hyperref[nt:J12]{p.~\pageref*{nt:J12}}} \\
+$z,x$ & New leaf and an old leaf in an insertion & \mbox{\hyperref[place12]{\S\ref*{place12}}} & \mbox{\hyperref[nt:newleaf]{p.~\pageref*{nt:newleaf}}} \\
+$k$ & Number of leaves already in the known tree & \mbox{\hyperref[place12]{\S\ref*{place12}}} & \mbox{\hyperref[nt:childA]{p.~\pageref*{nt:childA}}} \\
+$A$ & Root child class with at least two and fewer than $k$ leaves & \mbox{\hyperref[place12]{\S\ref*{place12}}} & \mbox{\hyperref[nt:childA]{p.~\pageref*{nt:childA}}} \\
+inside pair & Pair whose point is off the root line & \mbox{\hyperref[place12a]{\S\ref*{place12a}}} & \mbox{\hyperref[nt:inside]{p.~\pageref*{nt:inside}}} \\
+resolved triple & Triple that contains a cherry & \mbox{\hyperref[place12b]{\S\ref*{place12b}}} & \mbox{\hyperref[nt:resolved]{p.~\pageref*{nt:resolved}}} \\
+$r$ & Number of leaves tested at the start when they share one root class & \mbox{\hyperref[place12b]{\S\ref*{place12b}}} & \mbox{\hyperref[nt:rtested]{p.~\pageref*{nt:rtested}}} \\
+$z$ & Common increment & \mbox{\hyperref[place13]{\S\ref*{place13}}} & \mbox{\hyperref[nt:z]{p.~\pageref*{nt:z}}} \\
+$G_v(z)$ & Resulting pair response & \mbox{\hyperref[place13]{\S\ref*{place13}}} & \mbox{\hyperref[nt:G]{p.~\pageref*{nt:G}}} \\
+$m$ & Positive lower bound for $\min_i|b_i|$, computed from the single readings & \mbox{\hyperref[place13]{\S\ref*{place13}}} & \mbox{\hyperref[nt:z]{p.~\pageref*{nt:z}}} \\
+$r$ & Number of omitted pairs & \mbox{\hyperref[place14]{\S\ref*{place14}}} & \mbox{\hyperref[nt:romit]{p.~\pageref*{nt:romit}}} \\
+$A,W_A,K_A,T_A$ & Ancestor line, its parameters and the rule combining two increments & \mbox{\hyperref[place14a]{\S\ref*{place14a}}} & \mbox{\hyperref[nt:A]{p.~\pageref*{nt:A}}} \\
+$H(t),N,D$ & Triple response and its two fitted coefficients & \mbox{\hyperref[place14a]{\S\ref*{place14a}}} & \mbox{\hyperref[nt:H]{p.~\pageref*{nt:H}}} \\
+$h,t$ & Old leaf and the increment at which it is read & \mbox{\hyperref[place14a]{\S\ref*{place14a}}} & \mbox{\hyperref[nt:oldh]{p.~\pageref*{nt:oldh}}} \\
+$B,W_B,K_B,T_B$ & A second ancestor line, its parameters and combining rule & \mbox{\hyperref[place14b]{\S\ref*{place14b}}} & \mbox{\hyperref[nt:Bline]{p.~\pageref*{nt:Bline}}} \\
+$r$ & Ratio $(K_B-K_A)/(W_B-W_A)$ used to fix a sign & \mbox{\hyperref[place14b]{\S\ref*{place14b}}} & \mbox{\hyperref[nt:cross]{p.~\pageref*{nt:cross}}} \\
+$h_0$ & Chosen leaf of the third group & \mbox{\hyperref[place14b]{\S\ref*{place14b}}} & \mbox{\hyperref[nt:hzero]{p.~\pageref*{nt:hzero}}} \\
+$H_1,H_2$ & Triple response at strengths $z$ and $2z$ & \mbox{\hyperref[place14c]{\S\ref*{place14c}}} & \mbox{\hyperref[nt:Htwo]{p.~\pageref*{nt:Htwo}}} \\
+$g_v,\eta,y_{ij}$ & Symbolic vertex label, allowed error and measured pair label & \mbox{\hyperref[place15]{\S\ref*{place15}}} & \mbox{\hyperref[nt:g]{p.~\pageref*{nt:g}}} \\
+$c$ & Pair reading tried as a center in the grouping rule & \mbox{\hyperref[place15]{\S\ref*{place15}}} & \mbox{\hyperref[nt:center]{p.~\pageref*{nt:center}}} \\
+$\eps$ & Oracle error bound & \mbox{\hyperref[place16]{\S\ref*{place16}}} & \mbox{\hyperref[nt:eps]{p.~\pageref*{nt:eps}}} \\
+$m,\delta$ & Signal floor and correlation gap & \mbox{\hyperref[place16]{\S\ref*{place16}}} & \mbox{\hyperref[nt:eps]{p.~\pageref*{nt:eps}}} \\
+$\rho_e,\rho_{vw},\corr,e,W_w$ & Edge correlation, correlation, an edge, and the parameter at its child & \mbox{\hyperref[place16]{\S\ref*{place16}}} & \mbox{\hyperref[nt:rho]{p.~\pageref*{nt:rho}}} \\
+$N_g$ & Grid size & \mbox{\hyperref[place16]{\S\ref*{place16}}} & \mbox{\hyperref[nt:Ng]{p.~\pageref*{nt:Ng}}} \\
+$p_i'$ & Marginal at leaf $i$ after tilting the other leaf & \mbox{\hyperref[place16]{\S\ref*{place16}}} & \mbox{\hyperref[nt:pprime]{p.~\pageref*{nt:pprime}}} \\
+$h,r,G_w$ & Height difference, intercept slope and pair response of an interior child & \mbox{\hyperref[place17]{\S\ref*{place17}}} & \mbox{\hyperref[nt:hr]{p.~\pageref*{nt:hr}}} \\
+$x$ & Parameter in the lower bound of Theorem 12a & \mbox{\hyperref[place17a]{\S\ref*{place17a}}} & \mbox{\hyperref[nt:xl]{p.~\pageref*{nt:xl}}} \\
+$M,\lambda,\alpha$ & A matching, its weight per edge and the random line parameter & \mbox{\hyperref[place17a]{\S\ref*{place17a}}} & \mbox{\hyperref[nt:M]{p.~\pageref*{nt:M}}} \\
+$h$ & Height $16\delta$ of an inserted cherry above the line $W=4$ & \mbox{\hyperref[place17a]{\S\ref*{place17a}}} & \mbox{\hyperref[nt:cherryh]{p.~\pageref*{nt:cherryh}}} \\
+$\pi$ & Lower bound on the chance that one probe hides a cherry & \mbox{\hyperref[place17b]{\S\ref*{place17b}}} & \mbox{\hyperref[nt:pi]{p.~\pageref*{nt:pi}}} \\
+$V,H$ & Visible matching and hidden completion & \mbox{\hyperref[place17b]{\S\ref*{place17b}}} & \mbox{\hyperref[nt:VH]{p.~\pageref*{nt:VH}}} \\
+$J,p_e$ & Count of pairs with at most one reading on unused vertices; chance that all probes of $e$ hide it & \mbox{\hyperref[place17b]{\S\ref*{place17b}}} & \mbox{\hyperref[nt:J17]{p.~\pageref*{nt:J17}}} \\
+visible pair & Queried pair for which some answer differs from that of the star & \mbox{\hyperref[place17b]{\S\ref*{place17b}}} & \mbox{\hyperref[nt:VH]{p.~\pageref*{nt:VH}}} \\
+$u,v$ & Absolute signals of the two leaves of one pair & \mbox{\hyperref[place18]{\S\ref*{place18}}} & \mbox{\hyperref[nt:uv]{p.~\pageref*{nt:uv}}} \\
+$\widehat a,\widehat b$ & Measured single increments; a hat marks an estimate & \mbox{\hyperref[place18]{\S\ref*{place18}}} & \mbox{\hyperref[nt:hat]{p.~\pageref*{nt:hat}}} \\
+$\widehat L,\widehat d_1,\widehat d_2,\widehat W$ & Measured ordinate, increments and slope & \mbox{\hyperref[place18]{\S\ref*{place18}}} & \mbox{\hyperref[nt:hatL]{p.~\pageref*{nt:hatL}}} \\
+$B,\theta$ & Pair budget and fractional deficit from $2C$ in units of $C$ & \mbox{\hyperref[place18a]{\S\ref*{place18a}}} & \mbox{\hyperref[nt:B]{p.~\pageref*{nt:B}}} \\
+$\mathcal R_E,\mathcal R_H$ & Minimax risks under an expected budget and under a hard cap & \mbox{\hyperref[place18a]{\S\ref*{place18a}}} & \mbox{\hyperref[nt:B]{p.~\pageref*{nt:B}}} \\
+$\beta$ & Error scale $\eps/(\delta m^3)$ & \mbox{\hyperref[place18a]{\S\ref*{place18a}}} & \mbox{\hyperref[nt:beta]{p.~\pageref*{nt:beta}}} \\
+$Q,f$ & Number of pair readings and the grouped error function & \mbox{\hyperref[place18a]{\S\ref*{place18a}}} & \mbox{\hyperref[nt:Q]{p.~\pageref*{nt:Q}}} \\
+$\asymp$ & Equality of orders up to absolute constant factors & \mbox{\hyperref[place18a]{\S\ref*{place18a}}} & \mbox{\hyperref[nt:asymp]{p.~\pageref*{nt:asymp}}} \\
+$k_i,j_i$ & Leaves and branching vertices in child $i$ & \mbox{\hyperref[place18b]{\S\ref*{place18b}}} & \mbox{\hyperref[nt:kj]{p.~\pageref*{nt:kj}}} \\
+$j_a,j$ & Branching vertices in child $a$ and in the whole clade & \mbox{\hyperref[place18b]{\S\ref*{place18b}}} & \mbox{\hyperref[nt:ja]{p.~\pageref*{nt:ja}}} \\
+$r$ & Total number of branching vertices & \mbox{\hyperref[place18c]{\S\ref*{place18c}}} & \mbox{\hyperref[nt:rcount]{p.~\pageref*{nt:rcount}}} \\
+$s,C_s,j,T$ & Sample size, its pair count, branching vertices found and the decision threshold & \mbox{\hyperref[place18c]{\S\ref*{place18c}}} & \mbox{\hyperref[nt:sample]{p.~\pageref*{nt:sample}}} \\
+$X$ & Number of witness pairs inside the sample & \mbox{\hyperref[place18c]{\S\ref*{place18c}}} & \mbox{\hyperref[nt:X]{p.~\pageref*{nt:X}}} \\
+$\widehat W_v$ & Height parameter fitted from the readings at the two targets & \mbox{\hyperref[place18d]{\S\ref*{place18d}}} & \mbox{\hyperref[nt:Wv]{p.~\pageref*{nt:Wv}}} \\
+$Y(t)$ & Measured centered pair reading at target $t$ & \mbox{\hyperref[place18d]{\S\ref*{place18d}}} & \mbox{\hyperref[nt:Yt]{p.~\pageref*{nt:Yt}}} \\
+$U,t$ & Random subset whose internal pairs get one reading, and its size & \mbox{\hyperref[place18d]{\S\ref*{place18d}}} & \mbox{\hyperref[nt:U]{p.~\pageref*{nt:U}}} \\
+$z_-$ & Fixed negative increment $-m/4$ & \mbox{\hyperref[place18d]{\S\ref*{place18d}}} & \mbox{\hyperref[nt:Yt]{p.~\pageref*{nt:Yt}}} \\
+$Y_{ij}$ & Common reading of the pair $i,j$ & \mbox{\hyperref[place18e]{\S\ref*{place18e}}} & \mbox{\hyperref[nt:Yij]{p.~\pageref*{nt:Yij}}} \\
+hidden vertex & Vertex all of whose descendant leaves lie in $U$ & \mbox{\hyperref[place18e]{\S\ref*{place18e}}} & \mbox{\hyperref[nt:hidden]{p.~\pageref*{nt:hidden}}} \\
+$a$ & Fixed leaf of a clade outside $U$ & \mbox{\hyperref[place18e]{\S\ref*{place18e}}} & \mbox{\hyperref[nt:aS]{p.~\pageref*{nt:aS}}} \\
+$\mathcal R_E^0,\mathcal R_H^0$ & Risks with a nonadaptive design & \mbox{\hyperref[place18f]{\S\ref*{place18f}}} & \mbox{\hyperref[nt:nonad]{p.~\pageref*{nt:nonad}}} \\
+$A$ & Number of pairs appearing at most once on a fixed list & \mbox{\hyperref[place18f]{\S\ref*{place18f}}} & \mbox{\hyperref[nt:Apairs]{p.~\pageref*{nt:Apairs}}} \\
+$A,Z,D_0$ & Random first-batch leaf set, its complement and the number of pairs in it & \mbox{\hyperref[place18g]{\S\ref*{place18g}}} & \mbox{\hyperref[nt:AZ]{p.~\pageref*{nt:AZ}}} \\
+$E$ & Event that fewer pairs are inferred than needed & \mbox{\hyperref[place18g]{\S\ref*{place18g}}} & \mbox{\hyperref[nt:E]{p.~\pageref*{nt:E}}} \\
+$x,y,b$ & Distinguishing leaf in $A$ and the two leaves of $Z$ whose pair is inferred & \mbox{\hyperref[place18g]{\S\ref*{place18g}}} & \mbox{\hyperref[nt:xyb]{p.~\pageref*{nt:xyb}}} \\
+$L,\mu$ & Number of useful witnesses and its mean & \mbox{\hyperref[place18h]{\S\ref*{place18h}}} & \mbox{\hyperref[nt:mu]{p.~\pageref*{nt:mu}}} \\
+$x,y$ & Witness leaves: last leaf of the first child and first leaf of the second & \mbox{\hyperref[place18h]{\S\ref*{place18h}}} & \mbox{\hyperref[nt:wit]{p.~\pageref*{nt:wit}}} \\
+$a,h$ & Numbers of leaves in a clade and in its first child & \mbox{\hyperref[place18h]{\S\ref*{place18h}}} & \mbox{\hyperref[nt:ah]{p.~\pageref*{nt:ah}}} \\
+$\tau,\widehat p_i,\widehat b_i$ & Rescaled error $\eps/m^3$ and estimated leaf marginal and covariance & \mbox{\hyperref[place19]{\S\ref*{place19}}} & \mbox{\hyperref[nt:tau]{p.~\pageref*{nt:tau}}} \\
+$\widehat K,\widehat L_1,\widehat d_1$ & Estimated intercept, ordinate and increment & \mbox{\hyperref[place19]{\S\ref*{place19}}} & \mbox{\hyperref[nt:hatK]{p.~\pageref*{nt:hatK}}} \\
+$A,\widehat A$ & Root gap $\sqrt{K^2+4W}$ and its estimate & \mbox{\hyperref[place19]{\S\ref*{place19}}} & \mbox{\hyperref[nt:Agap]{p.~\pageref*{nt:Agap}}} \\
+$\widehat c$ & Estimated covariance with the root & \mbox{\hyperref[place19]{\S\ref*{place19}}} & \mbox{\hyperref[nt:hatc]{p.~\pageref*{nt:hatc}}} \\
+$W_0,W_1$ & Parameter values for the two choices of cherry & \mbox{\hyperref[place20]{\S\ref*{place20}}} & \mbox{\hyperref[nt:Wzero]{p.~\pageref*{nt:Wzero}}} \\
+$\alpha,\Delta W$ & Change in the edge correlation and in the parameter & \mbox{\hyperref[place20]{\S\ref*{place20}}} & \mbox{\hyperref[nt:DeltaW]{p.~\pageref*{nt:DeltaW}}} \\
+$q_v,c,a(t),t$ & Transition entry, covariance and conditional entry in the cherry family, with its parameter $t$ & \mbox{\hyperref[place20a]{\S\ref*{place20a}}} & \mbox{\hyperref[nt:qv]{p.~\pageref*{nt:qv}}} \\
+$r$ & Number of cherries attached to the root & \mbox{\hyperref[place20a]{\S\ref*{place20a}}} & \mbox{\hyperref[nt:qv]{p.~\pageref*{nt:qv}}} \\
+$h$ & Parameter step $\min(\tau/32,1/r)$ between the two models & \mbox{\hyperref[place20a]{\S\ref*{place20a}}} & \mbox{\hyperref[nt:h20]{p.~\pageref*{nt:h20}}} \\
+$D$ & Maximum number of children in the tree & \mbox{\hyperref[place21]{\S\ref*{place21}}} & \mbox{\hyperref[nt:D]{p.~\pageref*{nt:D}}} \\
+$x$ & Leaf that is inserted next & \mbox{\hyperref[place21]{\S\ref*{place21}}} & \mbox{\hyperref[nt:newx]{p.~\pageref*{nt:newx}}} \\
+$N,N',j$ & Candidate counts before and after a search step, and the rank of the side entered & \mbox{\hyperref[place22]{\S\ref*{place22}}} & \mbox{\hyperref[nt:Np]{p.~\pageref*{nt:Np}}} \\
+$k$ & Depth of the complete $D$-ary tree, with $n=D^k$ & \mbox{\hyperref[place22]{\S\ref*{place22}}} & \mbox{\hyperref[nt:kdeep]{p.~\pageref*{nt:kdeep}}} \\
+address & Path from the root to a vertex, one of $D$ digits per level & \mbox{\hyperref[place22]{\S\ref*{place22}}} & \mbox{\hyperref[nt:address]{p.~\pageref*{nt:address}}} \\
+open test & Digit comparison with both answers still possible & \mbox{\hyperref[place22]{\S\ref*{place22}}} & \mbox{\hyperref[nt:opentest]{p.~\pageref*{nt:opentest}}} \\
+word & Answers to the open tests of a run, 1 for equality and 0 for disagreement & \mbox{\hyperref[place22]{\S\ref*{place22}}} & \mbox{\hyperref[nt:word]{p.~\pageref*{nt:word}}} \\
+$A$ & Absolute constant in the upper bound (19) & \mbox{\hyperref[place23]{\S\ref*{place23}}} & \mbox{\hyperref[nt:absA]{p.~\pageref*{nt:absA}}} \\
+$B$ & Largest difference in a pair reading on a grid of strengths & \mbox{\hyperref[place25]{\S\ref*{place25}}} & \mbox{\hyperref[nt:B25]{p.~\pageref*{nt:B25}}} \\
+$j$ & Exponent in $m=2^{-j}$ in Figure 12 & \mbox{\hyperref[place25]{\S\ref*{place25}}} & \mbox{\hyperref[nt:j25]{p.~\pageref*{nt:j25}}} \\
+$o,A,B,D$ & Names of the root and of vertices in Figures 7 and 13 & \mbox{\hyperref[place26a]{\S\ref*{place26a}}} & \mbox{\hyperref[nt:figverts]{p.~\pageref*{nt:figverts}}} \\
+$i$ & Exponent in $\theta=2^{-i}$ in Figure 14 & \mbox{\hyperref[place26b]{\S\ref*{place26b}}} & \mbox{\hyperref[nt:i14]{p.~\pageref*{nt:i14}}} \\
+\bottomrule
+\end{longtable}
+\endgroup
 \end{document}
