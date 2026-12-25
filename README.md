@@ -1,5 +1,7 @@
 # Recovering a Markov tree from its root response
 
+Zenodo: [doi:10.5281/zenodo.25627173](https://doi.org/10.5281/zenodo.25627173) (all versions).
+
 **Yitzchak Shmalo** · 19 December 2026 · Research preprint
 
 [Read the paper](paper.pdf) · [Source](paper.tex) · [Proof and computation audit](AUDIT.md) · [File checksums](SHA256SUMS)
